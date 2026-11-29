@@ -25,7 +25,7 @@ function FilterChip({ active, onClick, children }) {
       className={cn(
         "px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors",
         active
-          ? "bg-surface-tint text-mn-background border-surface-tint"
+          ? "bg-surface-tint text-primary-foreground border-surface-tint"
           : "bg-surface-container border-border/60 text-on-surface-variant hover:text-mn-primary hover:border-surface-tint/50",
       )}
     >
@@ -60,9 +60,11 @@ function Card({ c, completions }) {
         </span>
         <span className="flex items-center gap-1.5 pt-4">
           {c.live ? (
-            <>
-              <CheckCircle2 className="w-3.5 h-3.5 text-surface-tint" aria-hidden /> {completions ?? 0} solved
-            </>
+            completions != null && (
+              <>
+                <CheckCircle2 className="w-3.5 h-3.5 text-surface-tint" aria-hidden /> {completions} solved
+              </>
+            )
           ) : (
             "Coming soon"
           )}
@@ -92,6 +94,8 @@ export default function TicketWall({ challenges }) {
     fetchCompletionCounts().then(setCounts);
   }, []);
 
+  // {} means the counts couldn't be loaded (no Supabase): show nothing rather than a made-up 0
+  const countsKnown = Object.keys(counts).length > 0;
   const visible = challenges.filter(
     (c) => Object.entries(filters).every(([k, v]) => !v || c[k] === v) && (!interviewOnly || c.mode === "interview"),
   );
@@ -121,7 +125,7 @@ export default function TicketWall({ challenges }) {
       {visible.length ? (
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((c) => (
-            <Card key={c.slug} c={c} completions={counts[c.slug]} />
+            <Card key={c.slug} c={c} completions={countsKnown ? counts[c.slug] ?? 0 : null} />
           ))}
         </div>
       ) : (

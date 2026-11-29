@@ -1,4 +1,6 @@
+// retired from navigation per the product proposal; route kept so old links still work
 export const metadata = {
+  robots: { index: false, follow: true },
   title: "Student Discounts & Email Perks | Mimir Nest",
   description: "Discover and unlock verified free software, student benefits, and academic discounts using your university email.",
   alternates: {

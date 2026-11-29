@@ -1,4 +1,6 @@
+// retired from navigation per the product proposal; route kept so old links still work
 export const metadata = {
+  robots: { index: false, follow: true },
   title: "Pomodoro Focus Timer & Soundscapes | Mimir Nest",
   description: "Boost your study sessions with our customizable Pomodoro timer. Features custom focus intervals and ambient soundscapes.",
   alternates: {

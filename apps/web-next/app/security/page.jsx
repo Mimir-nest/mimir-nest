@@ -38,7 +38,7 @@ const Security = () => {
           <div className="max-w-4xl mx-auto text-center relative z-10 space-y-6">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-panel text-xs font-label-caps text-surface-tint tracking-widest uppercase mx-auto font-semibold">
               <Shield className="w-4 h-4 text-surface-tint" />
-              <span>Security Sanctuary</span>
+              <span>Security</span>
             </div>
 
             <h1 className="font-display-lg text-display-lg-mobile md:text-display-lg text-foreground leading-tight">

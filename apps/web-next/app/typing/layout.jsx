@@ -1,4 +1,6 @@
+// retired from navigation per the product proposal; route kept so old links still work
 export const metadata = {
+  robots: { index: false, follow: true },
   title: "Developer Coding & Typing Speed Test | Mimir Nest",
   description: "Assess your Words Per Minute (WPM) and accuracy with our developer-centric typing practice and coding syntax speed test.",
   alternates: {

@@ -50,7 +50,8 @@ export default function AutopsyForm({ slug, postmortem }) {
     else toast.success("Autopsy saved.");
   };
 
-  if (unlocked === null) return null;
+  // reserve the locked box's height until localStorage is read, so the page doesn't jump
+  if (unlocked === null) return <div aria-hidden className="mt-10 min-h-[230px]" />;
   if (!unlocked) {
     return (
       <div className="mt-10 p-16 rounded-2xl bg-surface-container/40 border border-dashed border-border/70 text-center space-y-3">
@@ -93,7 +94,7 @@ export default function AutopsyForm({ slug, postmortem }) {
                 Sign in with GitHub
               </button>
             )}
-            <button type="submit" disabled={!inRange || saving} className="px-4 py-2 rounded-lg bg-surface-tint text-mn-background text-sm font-semibold disabled:opacity-40">
+            <button type="submit" disabled={!inRange || saving} className="px-4 py-2 rounded-lg bg-surface-tint text-primary-foreground text-sm font-semibold disabled:opacity-40">
               {saving ? "Saving…" : "Submit autopsy"}
             </button>
           </div>

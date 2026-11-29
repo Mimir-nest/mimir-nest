@@ -74,7 +74,6 @@ const CompanyLogo = ({ company, className = "w-8 h-8", }) => {
         `${normalizedCompany.replace(/-/g, "")}.com`;
     const logoSources = [
         `https://unavatar.io/${domain}`,
-        `https://logo.clearbit.com/${domain}`,
         `https://icons.duckduckgo.com/ip3/${domain}.ico`,
         `https://www.google.com/s2/favicons?domain=${domain}&sz=128`,
     ];

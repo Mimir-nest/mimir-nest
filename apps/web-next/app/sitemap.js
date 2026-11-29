@@ -15,8 +15,7 @@ export default async function sitemap() {
     "/placement-dsa",
     "/courses",
     "/projects",
-    "/roadmaps",
-    "/email-perks",
+    "/learn",
     "/blog",
     "/about",
     "/contact",
@@ -25,9 +24,6 @@ export default async function sitemap() {
     "/privacy",
     "/security",
     "/contributing",
-    "/cgpa",
-    "/pomodoro",
-    "/typing",
   ];
 
   const entries = staticRoutes.map((route) => ({

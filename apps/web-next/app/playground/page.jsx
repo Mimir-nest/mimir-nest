@@ -582,7 +582,7 @@ function ChallengePanel({ challenge, validation, onValidate, onReset, isCollapse
             challenge.difficulty === "Easy"
               ? "bg-emerald-500/10 text-good border border-emerald-500/30"
               : challenge.difficulty === "Hard"
-              ? "bg-rose-500/10 text-rose-400 border border-rose-500/30"
+              ? "bg-rose-500/10 text-alert border border-rose-500/30"
               : "bg-amber-500/10 text-warn border border-amber-500/30"
           }`}>
             {challenge.difficulty}
@@ -618,7 +618,7 @@ function ChallengePanel({ challenge, validation, onValidate, onReset, isCollapse
           </div>
 
           <div className={`p-2 rounded-lg bg-mn-background border ${
-            isOverBudget ? "border-rose-500/40 text-rose-400" : "border-outline-variant text-good"
+            isOverBudget ? "border-rose-500/40 text-alert" : "border-outline-variant text-good"
           }`}>
             <span className="text-outline block mb-0.5">Cost vs Budget</span>
             <span className="font-semibold block truncate">
@@ -670,7 +670,7 @@ function ChallengePanel({ challenge, validation, onValidate, onReset, isCollapse
           <span className="text-outline-variant">|</span>
           <button
             onClick={onReset}
-            className="text-[11px] font-mono text-on-surface-variant hover:text-rose-400 transition-colors bg-transparent border-none cursor-pointer p-0"
+            className="text-[11px] font-mono text-on-surface-variant hover:text-alert transition-colors bg-transparent border-none cursor-pointer p-0"
             title="Reset challenge architecture"
           >
             Reset
@@ -694,8 +694,8 @@ function ChallengePanel({ challenge, validation, onValidate, onReset, isCollapse
           onClick={onValidate}
           className={`px-4 py-2 rounded-xl text-xs font-bold font-mono tracking-wider uppercase transition-all duration-200 cursor-pointer border-none shadow-md ${
             validation.allPassed
-              ? "bg-emerald-500 hover:bg-emerald-400 text-black shadow-emerald-500/20"
-              : "bg-surface-tint hover:bg-surface-tint text-black"
+              ? "bg-emerald-500 hover:bg-emerald-400 text-fg shadow-emerald-500/20"
+              : "bg-surface-tint hover:bg-surface-tint text-primary-foreground"
           }`}
         >
           {validation.allPassed ? "Complete ✓" : "Validate"}
@@ -741,7 +741,7 @@ function SolutionBanner({ challenge, onTryYourself }) {
         </Link>
         <button
           onClick={onTryYourself}
-          className="px-4 py-2 rounded-xl bg-surface-tint hover:bg-surface-tint text-black text-xs font-bold font-mono tracking-wider uppercase transition-all shadow-md flex items-center gap-1.5 cursor-pointer border-none"
+          className="px-4 py-2 rounded-xl bg-surface-tint hover:bg-surface-tint text-primary-foreground text-xs font-bold font-mono tracking-wider uppercase transition-all shadow-md flex items-center gap-1.5 cursor-pointer border-none"
         >
           <span>Try Yourself</span>
           <ArrowRight size={13} />
@@ -803,14 +803,14 @@ function CompletionModal({ challenge, validation, onClose, onReset, onNextChalle
           {onNextChallenge ? (
             <button
               onClick={onNextChallenge}
-              className="w-full py-2.5 px-4 rounded-xl bg-surface-tint hover:bg-surface-tint text-black font-bold text-xs font-mono tracking-wider uppercase transition-all cursor-pointer border-none shadow-lg"
+              className="w-full py-2.5 px-4 rounded-xl bg-surface-tint hover:bg-surface-tint text-primary-foreground font-bold text-xs font-mono tracking-wider uppercase transition-all cursor-pointer border-none shadow-lg"
             >
               Next Challenge →
             </button>
           ) : (
             <Link
               href="/system-design/problems"
-              className="w-full py-2.5 px-4 rounded-xl bg-surface-tint hover:bg-surface-tint text-black font-bold text-xs font-mono tracking-wider uppercase transition-all text-center no-underline"
+              className="w-full py-2.5 px-4 rounded-xl bg-surface-tint hover:bg-surface-tint text-primary-foreground font-bold text-xs font-mono tracking-wider uppercase transition-all text-center no-underline"
             >
               All Problems
             </Link>
@@ -884,7 +884,7 @@ function Toolbar({
         {isSolutionMode && onTryYourself && (
           <button
             onClick={onTryYourself}
-            className="px-3 py-1.5 rounded-lg bg-surface-tint hover:bg-surface-tint text-black text-xs font-mono font-bold uppercase transition-colors border-none cursor-pointer hidden sm:inline-flex items-center gap-1 mr-2"
+            className="px-3 py-1.5 rounded-lg bg-surface-tint hover:bg-surface-tint text-primary-foreground text-xs font-mono font-bold uppercase transition-colors border-none cursor-pointer hidden sm:inline-flex items-center gap-1 mr-2"
           >
             <span>Try Yourself</span>
             <ArrowRight size={12} />
@@ -1415,7 +1415,7 @@ function Editor() {
 
               {/* Invalid Challenge Notification Banner */}
               {challengeSlug && !activeChallenge && (
-                <div className="absolute top-4 left-4 z-20 flex items-center gap-3 p-3 px-4 rounded-xl bg-[#1a140d]/95 border border-amber-500/40 text-xs font-mono text-warn backdrop-blur-md shadow-pop">
+                <div className="absolute top-4 left-4 z-20 flex items-center gap-3 p-3 px-4 rounded-xl bg-panel border border-amber-500/40 text-xs font-mono text-warn backdrop-blur-md shadow-pop">
                   <AlertCircle size={15} className="shrink-0 text-warn" />
                   <span>
                     Challenge &quot;{challengeSlug}&quot; not found. Loaded blank playground.
@@ -1564,7 +1564,7 @@ function Editor() {
           --bg: rgb(var(--c-fg));
           --panel: rgb(var(--c-fg));
           --line: rgb(var(--c-fg));
-          --text: rgb(var(--c-onaccent));
+          --text: rgb(var(--c-fg));
           --orange: rgb(var(--c-accent));
           display: flex;
           flex-direction: column;
@@ -1610,7 +1610,7 @@ function Editor() {
           font-size: 13px;
         }
         .brand b span {
-          color: var(--orange);
+          color: rgb(var(--c-accent-ink)); /* orange text on the light header needs the darker ink */
         }
         .brand small {
           font-size: 11px;
@@ -1647,7 +1647,7 @@ function Editor() {
           border-left: 1px solid var(--line);
         }
         .playground-heading strong {
-          color: rgb(var(--c-onaccent));
+          color: var(--text);
           font-size: 13px;
           font-weight: 650;
         }
@@ -1665,7 +1665,7 @@ function Editor() {
           border: 0;
           outline: 0;
           background: none;
-          color: rgb(var(--c-onaccent));
+          color: var(--text);
           font: 600 13px Inter, ui-sans-serif, system-ui, sans-serif;
         }
         .actions {
@@ -1719,6 +1719,24 @@ function Editor() {
           display: flex;
           flex: 1;
           min-height: 0;
+        }
+        /* the library and properties panels are dark (--panel is --c-fg): light text and lighter muted tones inside them */
+        .sidebar,
+        .properties {
+          --text: rgb(var(--c-bg));
+          --c-muted: 168 175 185;
+          --c-dim: 145 152 162;
+          color: var(--text);
+        }
+        /* the search box is a light field inside the dark library panel: restore the light-surface tones */
+        html:not([data-theme="dark"]) .sidebar .search {
+          --c-muted: 89 96 106;
+          --c-dim: 133 140 150;
+        }
+        html[data-theme="dark"] .sidebar,
+        html[data-theme="dark"] .properties {
+          --c-muted: 82 82 82;
+          --c-dim: 105 105 105;
         }
         .sidebar,
         .properties {
@@ -1903,13 +1921,13 @@ function Editor() {
           background: rgb(var(--c-panel));
           border: 1px solid rgb(var(--c-linestrong));
           border-radius: 7px;
-          box-shadow: 0 7px 18px rgb(var(--c-onaccent));
+          box-shadow: 0 7px 18px rgb(var(--c-fg) / 0.1);
           transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
         }
         .sd-node:hover {
           border-color: rgb(var(--c-linestrong));
           transform: translateY(-1px);
-          box-shadow: 0 8px 22px rgb(var(--c-onaccent)), 0 0 14px rgb(var(--c-alert));
+          box-shadow: 0 8px 22px rgb(var(--c-fg) / 0.14), 0 0 14px rgb(var(--c-alert));
         }
         .sd-node.selected {
           border-color: var(--orange);
@@ -2076,7 +2094,7 @@ function Editor() {
           background: rgb(var(--c-panel));
           border: 1px solid rgb(var(--c-linestrong));
           border-radius: 6px;
-          box-shadow: 0 12px 28px rgb(var(--c-onaccent));
+          box-shadow: 0 12px 28px rgb(var(--c-fg) / 0.14);
         }
         .context-menu button {
           display: flex;
@@ -2160,7 +2178,7 @@ function Editor() {
             right: 0;
             top: 64px;
             bottom: 0;
-            box-shadow: -10px 0 30px rgb(var(--c-onaccent));
+            box-shadow: -10px 0 30px rgb(var(--c-fg) / 0.14);
           }
           .actions i,
           .actions .tool:nth-of-type(3),

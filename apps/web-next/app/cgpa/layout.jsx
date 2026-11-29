@@ -1,4 +1,6 @@
+// retired from navigation per the product proposal; route kept so old links still work
 export const metadata = {
+  robots: { index: false, follow: true },
   title: "CGPA Calculator & Semester Predictor | Mimir Nest",
   description: "Calculate and predict your university CGPA with our mathematically rigorous credit-weighted grade calculator.",
   alternates: {

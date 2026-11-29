@@ -1,67 +1,58 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { PixelWorld } from "@/components/pixel/World";
+import { ArrowRight, Github } from "lucide-react";
 
-// what each building in the world stands for; the legend doubles as navigation
-const LEGEND = [
-  { c: "#FF794A", l: "Campus", to: "Study tools", href: "/#study" },
-  { c: "#A78BFA", l: "Library", to: "Learning", href: "/#learn" },
-  { c: "#18A8F5", l: "Lab", to: "Build", href: "/#build" },
-  { c: "#8BE34A", l: "Field", to: "Prepare", href: "/#prepare" },
-];
-
-const TICKS = Array.from({ length: 7 }, (_, i) => i * 40);
-
-const Hero = () => (
-  <section className="relative overflow-hidden border-b border-line">
+// `incident` is a real challenge from frontend/challenges, so the ticket shown here always exists in the Arena.
+const Hero = ({ incident, count }) => (
+  <section className="relative overflow-hidden border-b-2 border-pop">
     <div aria-hidden className="grid-fine grid-fade absolute inset-0" />
-    <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-28 sm:px-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-14 lg:pb-24 lg:pt-36">
+    <div className="relative mx-auto grid max-w-7xl gap-14 px-4 pb-20 pt-28 sm:px-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center lg:pb-28 lg:pt-36">
       <div>
-        <Link href="/arena" className="group inline-flex items-center gap-2 rounded-full border border-line bg-panel px-3 py-1.5">
-          <span aria-hidden className="px-blink size-2 bg-good" />
-          <span className="font-pixel text-[9px] uppercase tracking-wider text-fg">New</span>
-          <span className="font-mono text-xs text-on-surface-variant group-hover:text-fg">Bug Squash Arena is live →</span>
-        </Link>
-        <h1 className="display mt-6 text-[2.75rem] leading-[1] text-balance sm:text-6xl xl:text-7xl">
-          Everything you need to <span className="text-surface-tint">learn</span>, build &amp; launch.
+        <span className="tag bg-sun text-neutral-900 border-transparent shadow-pop">Free &amp; open source · engineering practice</span>
+        <h1 className="display mt-7 text-[2.9rem] leading-[0.95] sm:text-7xl xl:text-[5.5rem]">
+          Build it.<br />Break it.<br /><span className="text-surface-tint">Debug it.</span>
         </h1>
-        <p className="mt-6 max-w-xl text-lg leading-relaxed text-on-surface-variant">
-          MimirNest is an open-source platform for students: study tools, free courses, project ideas and placement prep, in one small world. No paywalls, no sign-up to start.
+        <p className="slab-orange mt-8 inline-block bg-surface-tint px-4 py-2.5 text-lg font-bold text-primary-foreground sm:text-xl">
+          Learn backend engineering by breaking things.
         </p>
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <Link href="/#journey" className="pop px-hover inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground">
-            Start exploring <ArrowRight className="h-4 w-4" />
+        <p className="mt-6 max-w-xl text-lg leading-relaxed text-on-surface-variant">
+          Mimir Nest is an open-source practice platform where developers investigate software failures, design systems and
+          understand the engineering decisions behind them. The way technical interviews actually test now.
+        </p>
+        <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+          <Link href="/arena" className="slab !rounded-full inline-flex items-center justify-center gap-2 bg-fg px-6 py-3.5 font-semibold text-bg transition-transform hover:-translate-y-0.5">
+            Enter Bug Squash Arena <ArrowRight className="h-4 w-4" />
           </Link>
-          <Link href="/placement-dsa" className="inline-flex items-center justify-center gap-2 rounded-full border border-line bg-panel px-6 py-3 text-sm text-on-surface-variant hover:border-fg hover:text-fg">
-            Prepare for placements
+          <Link href="/system-design/problems" className="slab !rounded-full inline-flex items-center justify-center gap-2 bg-panel px-6 py-3.5 font-semibold text-fg transition-transform hover:-translate-y-0.5">
+            Open the design canvas
           </Link>
         </div>
-        <dl className="mt-10 grid max-w-md grid-cols-3 border-y border-line font-mono text-xs">
-          {[["Price", "Free"], ["Source", "Open, MIT"], ["Sign-up", "Optional"]].map(([k, v], i) => (
-            <div key={k} className={`py-3 ${i ? "border-l border-line pl-4" : ""}`}>
-              <dt className="annot uppercase">{k}</dt>
-              <dd className="mt-1 text-fg">{v}</dd>
-            </div>
-          ))}
-        </dl>
+        <p className="mt-8 font-mono text-xs text-outline">
+          Free · MIT licensed · no sign-up to start ·{" "}
+          <a href="https://github.com/Mimir-nest/mimir-nest" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline underline-offset-4 hover:text-fg">
+            <Github className="h-3.5 w-3.5" aria-hidden />source on GitHub
+          </a>
+        </p>
       </div>
 
-      <figure className="relative">
-        {/* blueprint rulers around the illustration */}
-        <div aria-hidden className="annot mb-1.5 hidden justify-between pl-1 sm:flex">{TICKS.map(t => <span key={t}>{String(t).padStart(3, "0")}</span>)}</div>
-        <div className="frame bg-panel">
-          <PixelWorld />
-        </div>
-        <figcaption className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <span className="annot uppercase">Legend</span>
-          {LEGEND.map(g => (
-            <Link key={g.l} href={g.href} className="inline-flex items-center gap-1.5 text-xs text-on-surface-variant hover:text-fg">
-              <span aria-hidden className="size-2.5" style={{ background: g.c }} />
-              {g.l} <span className="text-outline">→ {g.to}</span>
-            </Link>
-          ))}
-        </figcaption>
-      </figure>
+      <div className="relative">
+        <div aria-hidden className="slab absolute -right-2 -top-10 hidden size-24 bg-surface-tint lg:block" />
+        <div aria-hidden className="slab absolute -left-7 -top-7 hidden size-14 -rotate-6 bg-sun lg:block" />
+        {incident ? (
+          <a href={`/arena/incident/${incident.slug}`} className="slab-orange group relative block bg-fg p-6 font-mono text-sm leading-relaxed text-bg transition-transform hover:-translate-y-1 sm:p-8">
+            <p className="text-sun">{incident.incidentId} · {incident.severity}</p>
+            <p className="mt-2 text-base">{incident.title}</p>
+            {incident.report && <p className="mt-3 text-bg/70">{incident.report.replace(/^#+\s*/, "")}</p>}
+            <p className="mt-3 text-bg/70">bug class: {incident.bugClass}</p>
+            <p className="mt-1 text-sky2">difficulty: {incident.difficulty} · {incident.estimatedMinutes} min</p>
+            <p className="mt-6 inline-flex items-center gap-2 border-t border-bg/20 pt-4 text-bg group-hover:text-sun">
+              Take the ticket <ArrowRight className="h-4 w-4" />
+            </p>
+          </a>
+        ) : null}
+        <p className="annot mt-5 uppercase">
+          {count} incident{count === 1 ? "" : "s"} in the Arena today · runs in your browser
+        </p>
+      </div>
     </div>
   </section>
 );

@@ -599,7 +599,7 @@ export default function SignUpPage() {
                           <div className="absolute inset-0 flex items-center">
                             <div className="w-full border-t border-white/[0.08]"></div>
                           </div>
-                          <span className="relative bg-[rgba(18,19,26,0.95)] px-3 py-0.5 rounded-full border border-white/[0.06] text-[10px] text-on-surface-variant uppercase tracking-widest font-semibold">
+                          <span className="relative bg-panel px-3 py-0.5 rounded-full border border-white/[0.06] text-[10px] text-on-surface-variant uppercase tracking-widest font-semibold">
                             OR CONTINUE WITH
                           </span>
                         </div>

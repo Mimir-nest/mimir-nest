@@ -47,9 +47,9 @@ const NotFound = () => {
                 <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
             </Link>
-            <Link href="/#features">
+            <Link href="/arena">
               <Button variant="outline" className="border border-border bg-surface-container-lowest text-on-background px-8 py-6 rounded-lg font-label-caps text-xs tracking-widest uppercase hover:bg-surface-container-high transition-colors font-semibold w-full sm:w-auto">
-                <span>Explore tools</span>
+                <span>Open Bug Squash Arena</span>
               </Button>
             </Link>
           </div>

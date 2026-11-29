@@ -13,12 +13,12 @@ const FAQ = () => {
     {
       question: "What is Mimir Nest?",
       answer:
-        "Mimir Nest is an open-source platform for students and developers to learn, build projects, and prepare for technical interviews. It brings together learning resources, courses, DSA preparation, projects, and other career-focused tools in one place.",
+        "Mimir Nest is an open-source engineering practice platform. You fix planted bugs in realistic services in Bug Squash Arena, and design systems on an interactive canvas. Placement DSA, non-technical interview prep and learning paths are there too, as supporting resources.",
     },
     {
       question: "Is Mimir Nest free to use?",
       answer:
-        "Yes. The core Mimir Nest learning resources are available for free. The project is open source, and anyone can explore the platform and its resources without requiring an account.",
+        "Yes. The core stays free. Challenges run and are graded in your browser, so there is no per-user server cost to pass on.",
     },
     {
       question: "Do I need an account to use Mimir Nest?",
@@ -32,9 +32,9 @@ const FAQ = () => {
     },
     {
       question: "What is Mimir Interview?",
-      badge: "Coming Soon",
+      badge: "Planned",
       answer:
-        "Mimir Interview is an upcoming AI mock interview experience from the Mimir ecosystem (Coming Soon). It is being designed around your actual GitHub projects, with the goal of providing live, conversational interviews that can ask follow-up questions based on the work you have built.",
+        "Mimir Interview is planned, not live. It is a mock interview grounded in your own GitHub repo: it reads your code and asks why you made each decision. It is designed to run on a local model or your own free tier.",
     },
     {
       question: "Is my data secure and private?",
@@ -47,9 +47,9 @@ const FAQ = () => {
     <section id="faq" className="py-14 sm:py-24 px-4 sm:px-5 bg-panel2 border-b border-line">
       <div className="max-w-6xl mx-auto grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
         <div className="lg:sticky lg:top-24 lg:self-start">
-          <p className="kicker mb-3">07 · Questions</p>
+          <p className="kicker mb-3">Questions</p>
           <h2 className="display text-[2.1rem] leading-[1.08] sm:text-5xl text-fg mb-4">
-            Frequently asked questions
+            Questions, answered straight
           </h2>
           <p className="text-base sm:text-lg text-on-surface-variant">
             Find answers to the most common questions about Mimir Nest

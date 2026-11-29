@@ -22,7 +22,7 @@ module.exports = {
         black: "rgb(var(--c-paper) / <alpha-value>)",
         transparent: "transparent",
         current: "currentColor",
-        pop: "rgb(var(--c-pop) / <alpha-value>)", good: "rgb(var(--c-good) / <alpha-value>)", warn: "rgb(var(--c-warn) / <alpha-value>)",         bg: "rgb(var(--c-bg) / <alpha-value>)", panel: "rgb(var(--c-panel) / <alpha-value>)", panel2: "rgb(var(--c-panel2) / <alpha-value>)", line: "rgb(var(--c-line) / <alpha-value>)", fg: "rgb(var(--c-fg) / <alpha-value>)", dim: "rgb(var(--c-dim) / <alpha-value>)",
+        pop: "rgb(var(--c-pop) / <alpha-value>)", sun: "rgb(var(--c-sun) / <alpha-value>)", good: "rgb(var(--c-good) / <alpha-value>)", warn: "rgb(var(--c-warn) / <alpha-value>)",         bg: "rgb(var(--c-bg) / <alpha-value>)", panel: "rgb(var(--c-panel) / <alpha-value>)", panel2: "rgb(var(--c-panel2) / <alpha-value>)", line: "rgb(var(--c-line) / <alpha-value>)", fg: "rgb(var(--c-fg) / <alpha-value>)", dim: "rgb(var(--c-dim) / <alpha-value>)",
         accentsoft: "rgb(var(--c-accentsoft) / <alpha-value>)", alert: "rgb(var(--c-alert) / <alpha-value>)", alertsoft: "rgb(var(--c-alertsoft) / <alpha-value>)",
         sky2: "#29A9F5", cyan2: "#11B9F4", lime2: "#B9F33D", leaf: "#7ED957", grass: "#3FAE4A", violet2: "#9655F5",
         border: "rgb(var(--c-line) / <alpha-value>)", input: "rgb(var(--c-linestrong) / <alpha-value>)", ring: "rgb(var(--c-accent) / <alpha-value>)",
@@ -99,7 +99,7 @@ module.exports = {
         "section-gap": "120px",
         unit: "8px",
       },
-      boxShadow: { pop: "4px 4px 0 rgb(var(--c-pop))", "pop-sm": "2px 2px 0 rgb(var(--c-pop))" },
+      boxShadow: { slab: "6px 6px 0 rgb(var(--c-pop))", pop: "4px 4px 0 rgb(var(--c-pop))", "pop-sm": "2px 2px 0 rgb(var(--c-pop))" },
       keyframes: {
         "accordion-down": {
           from: { height: "0" },

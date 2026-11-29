@@ -1,50 +1,44 @@
-// Every tool in the product, grouped the way the navbar groups them.
-// The homepage counts and diagrams read from this list, so they always match what actually exists.
+// The product's navigation, in the order the proposal ranks it.
+// A category with `path` is a direct link; one with `items` opens a dropdown.
+// Retired from navigation (routes still exist): CGPA, Pomodoro, Typing, Student Perks.
 export const categories = [
   {
-    key: "study",
-    label: "Study",
+    key: "bug-squash",
+    label: "Bug Squash",
+    path: "/arena",
     items: [
-      { name: "CGPA Calculator", path: "/cgpa", pixel: "calc", description: "Calculate grades and predict GPA" },
-      { name: "Focus Timer", path: "/pomodoro", pixel: "clock", description: "Pomodoro sessions for deep work" },
-      { name: "Typing Practice", path: "/typing", pixel: "keyboard", description: "Improve typing speed and accuracy" }
-    ]
+      { name: "Bug Squash Arena", path: "/arena", pixel: "bug", description: "Fix planted bugs in realistic services" },
+    ],
   },
   {
-    key: "prepare",
-    label: "Prepare",
+    key: "system-design",
+    label: "System Design",
     items: [
-      { name: "Bug Squash Arena", path: "/arena", pixel: "bug", description: "Fix real incidents in an in-browser IDE" },
-      { name: "Placement DSA", path: "/placement-dsa", pixel: "laptop", description: "Technical interview coding prep" },
-      { name: "System Design Problems", path: "/system-design/problems", pixel: "server", description: "Real-world architecture problems & constraints" },
-      { name: "System Design", path: "/system-design", pixel: "doc", description: "500+ system design interview Q&A" },
-      { name: "System Design Guide", path: "/system-design-guide", pixel: "cap", description: "Chapter-by-chapter concepts & theory" },
-      { name: "AI Interview", path: "/interview", pixel: "chat", description: "GitHub-based AI mock interview", badge: "Soon" },
-      { name: "Non-Technical Interview Prep", path: "/interview-prep", pixel: "chat", description: "Non-technical Q&A for 7 interview roles" }
-    ]
+      { name: "Design Problems", path: "/system-design/problems", pixel: "server", description: "Build on the canvas, pass requirement checks" },
+      { name: "System Design Guide", path: "/system-design-guide", pixel: "cap", description: "Chapter-by-chapter theory behind the canvas" },
+      { name: "Question Bank", path: "/system-design", pixel: "doc", description: "500+ system design interview Q&A" },
+    ],
   },
   {
-    key: "build",
-    label: "Build",
+    key: "interview-prep",
+    label: "Interview Prep",
     items: [
-      { name: "Projects", path: "/projects", pixel: "blocks", description: "Inspirational project templates" },
-      { name: "Roadmaps", path: "/roadmaps", pixel: "map", description: "Structured visual learning paths" }
-    ]
+      { name: "Placement DSA", path: "/placement-dsa", pixel: "laptop", description: "Company-wise DSA questions for OAs" },
+      { name: "Non-Technical Prep", path: "/interview-prep", pixel: "chat", description: "Q&A for 7 non-technical interview roles" },
+      { name: "Mimir Interview", path: "/interview", pixel: "chat", description: "Mock interview on your own GitHub repo", badge: "Planned" },
+    ],
   },
   {
     key: "learn",
-    label: "Learn",
+    label: "Learning Paths",
+    path: "/learn",
     items: [
-      { name: "Courses", path: "/courses", pixel: "books", description: "Free, curated high-quality courses" }
-    ]
+      { name: "Learning Paths", path: "/learn", pixel: "map", description: "Courses, projects and roadmaps by backend primitive" },
+      { name: "Courses", path: "/courses", pixel: "books", description: "Free, curated courses" },
+      { name: "Projects", path: "/projects", pixel: "blocks", description: "Project ideas to build" },
+      { name: "Roadmaps", path: "/roadmaps", pixel: "map", description: "Structured paths", badge: "Planned" },
+    ],
   },
-  {
-    key: "resources",
-    label: "Resources",
-    items: [
-      { name: "Student Perks", path: "/email-perks", pixel: "gift", description: "Academic benefits and discounts" }
-    ]
-  }
 ];
 
 export const ALL_TOOLS = categories.flatMap((c) => c.items.map((i) => ({ ...i, category: c.key })));

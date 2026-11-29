@@ -32,7 +32,7 @@ import {
 import { getProblemBySlug, systemDesignProblems } from "../../data/problems";
 import CompanyLogo from "@/components/common/CompanyLogo";
 
-import { PixelScene } from "@/components/pixel";
+import { PixelStrip } from "@/components/pixel"; // was PixelScene, which left <PixelStrip /> undefined and crashed the page
 const difficultyColors = {
   Easy: {
     bg: "bg-emerald-500/10",
@@ -48,7 +48,7 @@ const difficultyColors = {
   },
   Hard: {
     bg: "bg-rose-500/10",
-    text: "text-rose-400",
+    text: "text-alert",
     border: "border-rose-500/30",
     dot: "bg-rose-400",
   },
@@ -162,7 +162,7 @@ export default function ProblemDetailPage() {
             {problem.referenceWorkflow && (
               <Link
                 href={`/playground?challenge=${problem.slug}&mode=solution`}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1a1e20] border border-surface-tint/40 text-surface-tint font-semibold text-xs font-mono tracking-wider hover:bg-surface-tint/10 transition-colors no-underline"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-panel border border-surface-tint/40 text-surface-tint font-semibold text-xs font-mono tracking-wider hover:bg-surface-tint/10 transition-colors no-underline"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Reference</span> Workflow
@@ -282,7 +282,7 @@ export default function ProblemDetailPage() {
           <div className="flex items-center gap-3.5 flex-wrap pt-2">
             <Link
               href={`/playground?challenge=${problem.slug}`}
-              className="px-6 py-3.5 rounded-xl bg-surface-tint text-black font-bold text-xs uppercase tracking-widest hover:bg-surface-tint transition-all flex items-center gap-2 group font-sans no-underline"
+              className="px-6 py-3.5 rounded-xl bg-surface-tint text-primary-foreground font-bold text-xs uppercase tracking-widest hover:bg-surface-tint transition-all flex items-center gap-2 group font-sans no-underline"
             >
               <Zap className="w-4 h-4" />
               <span>OPEN IN PLAYGROUND CANVAS</span>

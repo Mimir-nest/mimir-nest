@@ -1,51 +1,27 @@
-"use client";
-
-import React from "react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
-import { Sparkles, ArrowRight } from "lucide-react";
-import { motion } from "framer-motion";
-import { PixelScene } from "@/components/pixel";
 
-
-const Roadmaps = () => {
-    return (<div className="min-h-screen bg-mn-background text-on-background flex flex-col justify-between selection:bg-surface-tint/30 relative">
+// Placeholder: roadmaps are planned, not built. The page says so and points to what exists today.
+export default function Roadmaps() {
+  return (
+    <div className="flex min-h-screen flex-col bg-mn-background text-on-background">
       <Navbar />
-
-      <main className="flex-1 flex flex-col items-center justify-center px-6 pt-32 pb-24 relative overflow-hidden pixel-grid">
-
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="pop w-full max-w-xl mx-auto text-center bg-panel rounded-3xl overflow-hidden relative z-10">
-          <PixelScene kind="build" h={90} />
-          <div className="p-6 sm:p-10 space-y-6 border-t-2 border-pop">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-surface-container text-xs font-label-caps text-surface-tint tracking-widest uppercase">
-            <Sparkles className="w-3.5 h-3.5"/>
-            <span>Interactive Roadmaps</span>
-          </div>
-
-          <h1 className="font-display-lg text-display-lg-mobile text-foreground leading-tight font-bold">
-            Structured Pathways <br />
-            <span className="text-surface-tint">Coming Soon.</span>
-          </h1>
-
-          <p className="text-on-surface-variant font-body-md text-sm sm:text-base leading-relaxed max-w-md mx-auto">
-            We are engineering expertly curated, sequential learning paths for frontend, backend, AI/ML, DevOps, and systems design.
+      <main className="pixel-grid flex flex-1 items-center justify-center px-4 pb-24 pt-32 sm:px-6">
+        <div className="slab w-full max-w-xl bg-panel p-6 sm:p-10">
+          <span className="tag bg-sun text-neutral-900 border-transparent">Roadmaps · Planned</span>
+          <h1 className="display mt-6 text-4xl leading-[1] sm:text-5xl">Not built yet.</h1>
+          <p className="mt-5 leading-relaxed text-on-surface-variant">
+            Structured roadmaps are planned. Until then, Learning Paths connect each backend primitive to the guide chapters that
+            explain it and the Arena incidents where it fails.
           </p>
-
-          <div className="pt-2">
-            <Link href="/">
-              <Button className="px-6">
-                <span>Back to Academic Sanctuary</span>
-                <ArrowRight className="w-4 h-4 ml-2"/>
-              </Button>
-            </Link>
-          </div>
-          </div>
-        </motion.div>
+          <Link href="/learn" className="slab !rounded-full mt-8 inline-flex items-center gap-2 bg-fg px-5 py-3 font-semibold text-bg transition-transform hover:-translate-y-0.5">
+            Go to Learning Paths <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
+        </div>
       </main>
-
       <Footer />
-    </div>);
-};
-export default Roadmaps;
+    </div>
+  );
+}

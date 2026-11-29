@@ -1,5 +1,6 @@
 import path from "path";
 import { fileURLToPath } from "url";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -99,4 +100,9 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+// `next dev` gets its own output folder. Sharing .next with `next build` let each one overwrite the
+// other's files under a running server: 500s on every route and React hydration errors (#418/#423).
+export default (phase) => ({
+  ...nextConfig,
+  distDir: phase === PHASE_DEVELOPMENT_SERVER ? ".next-dev" : ".next",
+});

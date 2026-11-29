@@ -12,6 +12,7 @@
     --c-alert: 212 87 42; --c-alertsoft: 253 240 234;
     --c-ink: 20 23 28; --c-paper: 255 255 255;
     --c-good: 47 133 56; --c-warn: 176 112 10;
+    --c-sun: 255 211 78; /* Duskbot yellow, used for highlight cards */
     --c-pop: 20 23 28; /* hard ink outline + offset shadow on .pop/.frame */
     --grid: rgba(20, 23, 28, .07); --grid-strong: rgba(20, 23, 28, .13); --grid-blue: rgba(24, 168, 245, .22);
     color-scheme: light;
@@ -37,7 +38,7 @@
     --c-accent: 41 169 245; --c-accentsoft: 8 30 46; --c-onaccent: 0 0 0;
     --c-alert: 255 138 61; --c-alertsoft: 40 20 8;
     --c-ink: 255 255 255; --c-paper: 0 0 0;
-    --c-good: 126 217 87; --c-warn: 245 184 61;
+    --c-good: 126 217 87; --c-warn: 245 184 61; --c-sun: 255 211 78;
     --c-pop: 82 82 82; /* a white offset shadow on black is too loud */
     --grid: rgba(255, 255, 255, .07); --grid-strong: rgba(255, 255, 255, .13); --grid-blue: rgba(24, 168, 245, .28);
     color-scheme: dark;
@@ -85,7 +86,8 @@
     touch-action: manipulation;
   }
 
-  input, textarea, select {
+  /* checkboxes and radios keep their native look: appearance-none left them invisible */
+  input:not([type="checkbox"]):not([type="radio"]), textarea, select {
     @apply appearance-none;
   }
 
@@ -157,6 +159,10 @@
   .annot { font-family: var(--font-mono-face), ui-monospace, monospace; font-size: 10px; letter-spacing: .04em; color: rgb(var(--c-dim)); }
   .kicker { font-family: var(--font-pixel); font-size: 10px; letter-spacing: .05em; line-height: 1.7; text-transform: uppercase; color: rgb(var(--c-accent)); }
   .display { font-family: var(--font-display-face), Georgia, serif; font-weight: 600; letter-spacing: -.01em; font-optical-sizing: auto; }
+  /* homepage blocks, in the Duskbot style: rounded card, hard ink outline + offset shadow */
+  .slab { border: 2px solid rgb(var(--c-pop)); box-shadow: 4px 4px 0 rgb(var(--c-pop)); border-radius: 1rem; }
+  .slab-orange { border: 2px solid rgb(var(--c-pop)); box-shadow: 4px 4px 0 rgb(var(--c-accent)); border-radius: 1rem; }
+  .tag { display: inline-flex; align-items: center; gap: .4rem; border: 1px solid rgb(var(--c-line)); border-radius: 9999px; padding: .35rem .75rem; font-family: var(--font-pixel); font-size: 9px; letter-spacing: .05em; line-height: 1.7; text-transform: uppercase; }
   .frame { border-radius: 20px; overflow: hidden; border: 2px solid rgb(var(--c-pop)); }
   .pop { border: 2px solid rgb(var(--c-pop)); box-shadow: 4px 4px 0 rgb(var(--c-pop)); }
   /* a colour block with a faint pixel lattice on top */
@@ -255,4 +261,3 @@
   }
   .px-f1 { animation: none !important; opacity: 1; }
 }
-

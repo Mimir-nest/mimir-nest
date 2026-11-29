@@ -1,17 +1,19 @@
+// placeholder page: kept out of search until roadmaps exist
 export const metadata = {
-  title: "Developer & Career Roadmaps | Mimir Nest",
-  description: "Master software engineering with detailed, flexible developer roadmaps and step-by-step career pathways.",
+  robots: { index: false, follow: true },
+  title: "Roadmaps (Planned) | Mimir Nest",
+  description: "Structured roadmaps are planned for Mimir Nest. Until then, Learning Paths connect backend primitives to guide chapters and Arena incidents.",
   alternates: {
     canonical: "https://mimirnest.vercel.app/roadmaps",
   },
   openGraph: {
-    title: "Developer & Career Roadmaps | Mimir Nest",
-    description: "Master software engineering with detailed, flexible developer roadmaps and step-by-step career pathways.",
+    title: "Roadmaps (Planned) | Mimir Nest",
+    description: "Structured roadmaps are planned for Mimir Nest. Until then, Learning Paths connect backend primitives to guide chapters and Arena incidents.",
     url: "https://mimirnest.vercel.app/roadmaps",
   },
   twitter: {
-    title: "Developer & Career Roadmaps | Mimir Nest",
-    description: "Master software engineering with detailed, flexible developer roadmaps and step-by-step career pathways.",
+    title: "Roadmaps (Planned) | Mimir Nest",
+    description: "Structured roadmaps are planned for Mimir Nest. Until then, Learning Paths connect backend primitives to guide chapters and Arena incidents.",
   },
 };
 
@@ -19,8 +21,8 @@ export default function RoadmapsLayout({ children }) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Developer & Career Roadmaps | Mimir Nest",
-    "description": "Master software engineering with detailed, flexible developer roadmaps and step-by-step career pathways.",
+    "name": "Roadmaps (Planned) | Mimir Nest",
+    "description": "Structured roadmaps are planned for Mimir Nest. Until then, Learning Paths connect backend primitives to guide chapters and Arena incidents.",
     "url": "https://mimirnest.vercel.app/roadmaps",
     "breadcrumb": {
       "@context": "https://schema.org",

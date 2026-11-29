@@ -62,7 +62,7 @@ const categoryIcons = {
 const levelBadgeStyles = {
     Beginner: "bg-emerald-500/10 text-good border-emerald-500/20",
     Intermediate: "bg-amber-500/10 text-warn border-amber-500/20",
-    Advanced: "bg-rose-500/10 text-rose-400 border-rose-500/20",
+    Advanced: "bg-rose-500/10 text-alert border-rose-500/20",
     "All Levels": "bg-surface-container text-surface-tint border-outline-variant/30",
 };
 const Courses = () => {

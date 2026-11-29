@@ -1,14 +1,14 @@
 export const metadata = {
-  title: "Mimir Interview — Live AI Mock Interviews Based on Your GitHub | Mimir Nest",
+  title: "Mimir Interview (Planned) — Mock Interviews on Your Own GitHub Repo | Mimir Nest",
   description:
-    "Practice live technical interviews based on the projects you've actually built. Mimir Interview is an upcoming voice-first AI mock interview experience from Mimir Nest.",
+    "Planned, not live yet: a mock interview grounded in your own GitHub repo that asks why you made each decision. Join the early-access list.",
   alternates: {
     canonical: "https://mimirnest.vercel.app/interview",
   },
   openGraph: {
-    title: "Mimir Interview — Live AI Mock Interviews Based on Your GitHub | Mimir Nest",
+    title: "Mimir Interview (Planned) — Mock Interviews on Your Own GitHub Repo | Mimir Nest",
     description:
-      "Practice live technical interviews based on the projects you've actually built. Mimir Interview is an upcoming voice-first AI mock interview experience from Mimir Nest.",
+      "Planned, not live yet: a mock interview grounded in your own GitHub repo that asks why you made each decision. Join the early-access list.",
     url: "https://mimirnest.vercel.app/interview",
     type: "website",
     siteName: "Mimir Nest",
@@ -23,9 +23,9 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Mimir Interview — Live AI Mock Interviews Based on Your GitHub | Mimir Nest",
+    title: "Mimir Interview (Planned) — Mock Interviews on Your Own GitHub Repo | Mimir Nest",
     description:
-      "Practice live technical interviews based on the projects you've actually built. Mimir Interview is an upcoming voice-first AI mock interview experience from Mimir Nest.",
+      "Planned, not live yet: a mock interview grounded in your own GitHub repo that asks why you made each decision. Join the early-access list.",
     images: ["/logo/logo.png"],
   },
 };

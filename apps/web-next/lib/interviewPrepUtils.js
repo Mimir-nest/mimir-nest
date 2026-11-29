@@ -33,13 +33,13 @@ export function findCompanyBySlug(slug = "", companies = []) {
 export const difficultyMeta = {
   Easy: {
     bg: "bg-emerald-500/10",
-    text: "text-emerald-400",
+    text: "text-good",
     border: "border-emerald-500/20",
     dot: "bg-emerald-400",
   },
   Medium: {
     bg: "bg-amber-500/10",
-    text: "text-amber-400",
+    text: "text-warn",
     border: "border-amber-500/20",
     dot: "bg-amber-400",
   },
@@ -51,7 +51,7 @@ export const difficultyMeta = {
   },
   Expert: {
     bg: "bg-purple-500/10",
-    text: "text-purple-400",
+    text: "text-purple-700 dark:text-purple-400",
     border: "border-purple-500/20",
     dot: "bg-purple-400",
   },

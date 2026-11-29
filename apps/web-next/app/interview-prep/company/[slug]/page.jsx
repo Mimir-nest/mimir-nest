@@ -272,7 +272,7 @@ export default function CompanyInterviewPage() {
 
           {/* Loading State */}
           {loading && (
-            <div className="p-16 text-center rounded-2xl glass-panel border border-border/40">
+            <div className="p-16 min-h-[60vh] flex flex-col items-center justify-center text-center rounded-2xl glass-panel border border-border/40">
               <div className="w-8 h-8 border-2 border-surface-tint border-t-transparent rounded-full animate-spin mx-auto mb-4" />
               <p className="text-muted-foreground text-sm">Loading company interview questions...</p>
             </div>
@@ -387,7 +387,7 @@ export default function CompanyInterviewPage() {
                   onClick={() => setSelectedCategory("all")}
                   className={`px-3.5 py-2 rounded-xl text-xs font-medium transition-all cursor-pointer border ${
                     selectedCategory === "all"
-                      ? "bg-surface-tint text-mn-background font-semibold border-surface-tint"
+                      ? "bg-surface-tint text-primary-foreground font-semibold border-surface-tint"
                       : "bg-surface-container-lowest text-on-surface-variant hover:text-on-surface border-outline-variant hover:border-surface-tint/40"
                   }`}
                 >
@@ -401,7 +401,7 @@ export default function CompanyInterviewPage() {
                       onClick={() => setSelectedCategory(isSelected ? "all" : cat)}
                       className={`px-3.5 py-2 rounded-xl text-xs font-medium transition-all cursor-pointer border ${
                         isSelected
-                          ? "bg-surface-tint text-mn-background font-semibold border-surface-tint"
+                          ? "bg-surface-tint text-primary-foreground font-semibold border-surface-tint"
                           : "bg-surface-container-lowest text-on-surface-variant hover:text-on-surface border-outline-variant hover:border-surface-tint/40"
                       }`}
                     >
@@ -624,7 +624,7 @@ export default function CompanyInterviewPage() {
 
                             <Link
                               href={`/interview-prep/${q.question_id}`}
-                              className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-surface-tint text-mn-background font-semibold text-xs font-label-caps tracking-wider hover:opacity-90 transition-opacity"
+                              className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-surface-tint text-primary-foreground font-semibold text-xs font-label-caps tracking-wider hover:opacity-90 transition-opacity"
                             >
                               <span>Practice</span>
                               <ChevronRight className="w-3.5 h-3.5" />

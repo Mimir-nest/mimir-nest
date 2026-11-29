@@ -495,7 +495,7 @@ export default function SystemDesignPage() {
                   const el = document.getElementById("questions-workspace");
                   if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
                 }}
-                className="px-6 py-3 rounded-full bg-surface-tint text-black font-semibold text-xs uppercase tracking-widest hover:bg-surface-tint transition-all flex items-center gap-2 group border border-surface-tint font-sans cursor-pointer"
+                className="px-6 py-3 rounded-full bg-surface-tint text-primary-foreground font-semibold text-xs uppercase tracking-widest hover:bg-surface-tint transition-all flex items-center gap-2 group border border-surface-tint font-sans cursor-pointer"
               >
                 <span>Explore questions</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
@@ -555,7 +555,7 @@ export default function SystemDesignPage() {
               onClick={() => changeMode("browse")}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all border ${
                 mode === "browse"
-                  ? "bg-surface-tint text-mn-background border-surface-tint shadow-sm"
+                  ? "bg-surface-tint text-primary-foreground border-surface-tint shadow-sm"
                   : "text-on-surface-variant border-outline-variant/35 hover:text-foreground hover:bg-surface-container"
               }`}
             >
@@ -565,7 +565,7 @@ export default function SystemDesignPage() {
               onClick={() => changeMode("practice")}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all border ${
                 mode === "practice"
-                  ? "bg-surface-tint text-mn-background border-surface-tint shadow-sm"
+                  ? "bg-surface-tint text-primary-foreground border-surface-tint shadow-sm"
                   : "text-on-surface-variant border-outline-variant/35 hover:text-foreground hover:bg-surface-container"
               }`}
             >
@@ -862,7 +862,7 @@ export default function SystemDesignPage() {
 
                 <button
                   onClick={clearAllFilters}
-                  className="text-[10px] font-bold text-rose-500 hover:text-rose-400 hover:underline ml-auto flex items-center gap-0.5"
+                  className="text-[10px] font-bold text-rose-500 hover:text-alert hover:underline ml-auto flex items-center gap-0.5"
                 >
                   <X className="w-3 h-3" />
                   <span>Clear All</span>
@@ -1040,7 +1040,7 @@ export default function SystemDesignPage() {
                           onClick={() => setCurrentPage(num)}
                           className={`w-8 h-8 rounded-lg text-xs font-bold border transition-all ${
                             currentPage === num
-                              ? "bg-surface-tint border-surface-tint text-mn-background"
+                              ? "bg-surface-tint border-surface-tint text-primary-foreground"
                               : "border-outline-variant/30 text-on-surface-variant hover:text-foreground hover:border-outline-variant/70"
                           }`}
                         >

@@ -42,7 +42,7 @@ const difficultyColors = {
   },
   Hard: {
     bg: "bg-rose-500/10",
-    text: "text-rose-400",
+    text: "text-alert",
     border: "border-rose-500/30",
     dot: "bg-rose-400",
   },
@@ -129,7 +129,7 @@ export default function SystemDesignProblemsPage() {
                   const el = document.getElementById("challenges-workspace");
                   if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
                 }}
-                className="px-6 py-3 rounded-full bg-surface-tint text-black font-semibold text-xs uppercase tracking-widest hover:bg-surface-tint transition-all flex items-center gap-2 group border border-surface-tint font-sans cursor-pointer"
+                className="px-6 py-3 rounded-full bg-surface-tint text-primary-foreground font-semibold text-xs uppercase tracking-widest hover:bg-surface-tint transition-all flex items-center gap-2 group border border-surface-tint font-sans cursor-pointer"
               >
                 <span>Browse Challenges</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />

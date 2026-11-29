@@ -112,7 +112,7 @@ const SearchFilters = ({ searchTerm, setSearchTerm, difficultyFilter, setDifficu
           Tags:
         </span>
         <button onClick={() => setTopicFilter('All')} className={`px-3 py-1 rounded-full text-xs font-medium transition-all ${topicFilter === 'All'
-            ? 'bg-mn-primary text-on-primary shadow-sm'
+            ? 'bg-mn-primary text-mn-background shadow-sm'
             : 'bg-surface-container text-on-surface-variant hover:text-mn-primary hover:bg-surface-container-high'}`}>
           All
         </button>

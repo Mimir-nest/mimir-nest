@@ -421,7 +421,7 @@ export default function ArenaIDE({ meta, initialFiles }) {
             disabled={!ready}
             onClick={() => run(true)}
             title="Run visible + hidden graders (Ctrl/Cmd + Enter)"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-tint text-mn-background text-xs font-semibold hover:bg-primary-fixed disabled:opacity-40 disabled:shadow-none disabled:cursor-not-allowed transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-tint text-primary-foreground text-xs font-semibold hover:bg-primary-fixed disabled:opacity-40 disabled:shadow-none disabled:cursor-not-allowed transition-colors"
           >
             {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden /> : <FlaskConical className="w-3.5 h-3.5" aria-hidden />} Run Tests
           </button>

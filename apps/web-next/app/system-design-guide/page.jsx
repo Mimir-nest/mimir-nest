@@ -672,7 +672,7 @@ export default function SystemDesignGuidePage() {
             {/* Start / Continue Button */}
             <button
               onClick={continueLearning}
-              className="px-8 py-3.5 rounded-full bg-surface-tint text-black font-semibold text-xs uppercase tracking-widest hover:bg-surface-tint transition-all flex items-center gap-2 group border border-surface-tint font-sans"
+              className="px-8 py-3.5 rounded-full bg-surface-tint text-primary-foreground font-semibold text-xs uppercase tracking-widest hover:bg-surface-tint transition-all flex items-center gap-2 group border border-surface-tint font-sans"
             >
               <span>Continue learning</span>
               <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
@@ -765,7 +765,7 @@ export default function SystemDesignGuidePage() {
                         onClick={() => setFilterMode(tab.id)}
                         className={`py-1 rounded text-[10px] font-medium transition-all ${
                           isSel
-                            ? "bg-surface-tint text-mn-background font-bold shadow-sm"
+                            ? "bg-surface-tint text-primary-foreground font-bold shadow-sm"
                             : "text-white/50 hover:text-white"
                         }`}
                       >

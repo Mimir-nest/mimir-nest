@@ -114,7 +114,7 @@ const CompanyGrid = ({ companies, onCompanySelect }) => {
                   suppressHydrationWarning
                   className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all duration-200 ${
                     isActive
-                      ? 'bg-mn-primary text-on-primary shadow-sm scale-105'
+                      ? 'bg-mn-primary text-mn-background shadow-sm scale-105'
                       : 'bg-surface-container text-on-surface-variant hover:text-mn-primary hover:bg-surface-container-high'
                   }`}
                 >
@@ -175,7 +175,7 @@ const CompanyGrid = ({ companies, onCompanySelect }) => {
             <button
               onClick={() => setActiveCategory('all')}
               suppressHydrationWarning
-              className="mt-4 px-6 py-2 rounded-full bg-mn-primary text-on-primary text-xs font-label-caps tracking-wider hover:opacity-90 transition-opacity"
+              className="mt-4 px-6 py-2 rounded-full bg-mn-primary text-mn-background text-xs font-label-caps tracking-wider hover:opacity-90 transition-opacity"
             >
               Reset Filters
             </button>

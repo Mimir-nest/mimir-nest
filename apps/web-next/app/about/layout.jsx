@@ -1,17 +1,17 @@
 export const metadata = {
-  title: "About Mimir Nest — Open-Source Platform for Students",
-  description: "Learn about MimirNest, an open-source platform built to help students learn, build, and launch.",
+  title: "About Mimir Nest — Open-Source Engineering Practice",
+  description: "Learn about Mimir Nest, a free, open-source engineering practice platform: design systems, break them, debug them.",
   alternates: {
     canonical: "https://mimirnest.vercel.app/about",
   },
   openGraph: {
-    title: "About Mimir Nest — Open-Source Platform for Students",
-    description: "Learn about MimirNest, an open-source platform built to help students learn, build, and launch.",
+    title: "About Mimir Nest — Open-Source Engineering Practice",
+    description: "Learn about Mimir Nest, a free, open-source engineering practice platform: design systems, break them, debug them.",
     url: "https://mimirnest.vercel.app/about",
   },
   twitter: {
-    title: "About Mimir Nest — Open-Source Platform for Students",
-    description: "Learn about MimirNest, an open-source platform built to help students learn, build, and launch.",
+    title: "About Mimir Nest — Open-Source Engineering Practice",
+    description: "Learn about Mimir Nest, a free, open-source engineering practice platform: design systems, break them, debug them.",
   },
 };
 
@@ -19,8 +19,8 @@ export default function AboutLayout({ children }) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Mimir Nest — Everything You Need to Learn, Build & Launch",
-    "description": "Learn about Mimir Nest, a free platform providing academic, career prep, and learning tools built directly for students.",
+    "name": "Mimir Nest — Build it. Break it. Debug it.",
+    "description": "Learn about Mimir Nest, a free, open-source engineering practice platform: design systems, break them, debug them.",
     "url": "https://mimirnest.vercel.app/about",
     "breadcrumb": {
       "@context": "https://schema.org",

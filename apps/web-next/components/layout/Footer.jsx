@@ -8,12 +8,12 @@ const Footer = () => {
     {
       title: "Product",
       links: [
-        { name: "Study", path: "/cgpa" },
-        { name: "Prepare", path: "/placement-dsa" },
-        { name: "Build", path: "/projects" },
-        { name: "Learn", path: "/courses" },
-        { name: "Resources", path: "/email-perks" },
-        { name: "AI Interview (Soon)", path: "/interview" }
+        { name: "Bug Squash Arena", path: "/arena" },
+        { name: "System Design", path: "/system-design/problems" },
+        { name: "Placement DSA", path: "/placement-dsa" },
+        { name: "Non-Technical Prep", path: "/interview-prep" },
+        { name: "Learning Paths", path: "/learn" },
+        { name: "Mimir Interview (Planned)", path: "/interview" }
       ]
     },
     {
@@ -52,8 +52,19 @@ const Footer = () => {
               <span className="kicker !text-fg">Mimir Nest</span>
             </Link>
             <p className="text-muted-foreground leading-relaxed font-body-md text-sm mb-4">
-              Mimir Nest is an open-source platform built to help students learn, build & launch — providing free tools and resources for study, placement, and career preparation.
-            </p>
+              Free, open-source engineering practice. Design systems, watch them fail, and debug realistic incidents: the way technical interviews actually test now.</p>
+            <a
+              href="https://mintlify.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-3 hover:opacity-80 transition-opacity"
+            >
+              <img src="/mintlify.png" alt="Mintlify logo" width={32} height={32} />
+              <span className="text-sm leading-snug">
+                <span className="block text-fg font-medium">Supported by Mintlify</span>
+                <span className="block text-muted-foreground">Mimir Nest is part of the Mintlify Open Source Program</span>
+              </span>
+            </a>
           </div>
 
           {/* Map Columns */}

@@ -273,7 +273,7 @@ const QuestionsTable = ({ filteredQuestions, copiedQuestionId, handleCopyQuestio
                             font-semibold text-xs border px-3 py-1 rounded-md
                             ${question.difficulty === 'Easy' ? 'bg-emerald-500/10 text-good border-emerald-500/20' :
                     question.difficulty === 'Medium' ? 'bg-amber-500/10 text-warn border-amber-500/20' :
-                        'bg-rose-500/10 text-rose-400 border-rose-500/20'}
+                        'bg-rose-500/10 text-alert border-rose-500/20'}
                           `}>
                           {question.difficulty}
                         </Badge>

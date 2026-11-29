@@ -801,8 +801,8 @@ export default function PracticeModePage() {
                       {/* Common Mistakes */}
                       {commonMistakes.length > 0 && (
                         <div className="p-5 rounded-2xl bg-surface-container/70 border border-border/60 space-y-3">
-                          <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-rose-400">
-                            <AlertTriangle className="w-4 h-4 text-rose-400" />
+                          <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-alert">
+                            <AlertTriangle className="w-4 h-4 text-alert" />
                             <span>Common Mistakes to Avoid</span>
                           </div>
                           <ul className="space-y-2 list-none pl-0">

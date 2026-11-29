@@ -5,34 +5,28 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { ArrowRight, Github } from "lucide-react";
 import { motion } from "framer-motion";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 
 
 import { PixelScene } from "@/components/pixel";
 const About = () => {
-  const router = useRouter();
-
-  const handleExplore = () => {
-    router.push("/#features");
-  };
-
   const productAreas = [
     {
-      title: "Study",
-      desc: "Tools for everyday academic work, including CGPA calculation, focus sessions, and typing practice."
+      title: "Debug",
+      desc: "Bug Squash Arena: fix planted bugs in realistic services, graded by hidden tests, with an autopsy after."
+    },
+    {
+      title: "Design",
+      desc: "System design problems on an interactive canvas, the chapter-by-chapter guide and a 500+ question bank."
     },
     {
       title: "Prepare",
-      desc: "Resources for placement preparation, including DSA practice and interview-oriented material."
-    },
-    {
-      title: "Build",
-      desc: "Project ideas and roadmaps to help turn learning into practical work."
+      desc: "Placement DSA and non-technical interview prep, kept as a reference library."
     },
     {
       title: "Learn",
-      desc: "Curated courses and resources to help students learn at their own pace."
+      desc: "Learning paths per backend primitive, with curated courses and project ideas."
     }
   ];
 
@@ -53,6 +47,7 @@ const About = () => {
     <div className="min-h-screen bg-mn-background text-on-background selection:bg-surface-tint/30 flex flex-col justify-between">
       <div>
         <Navbar />
+        <main>
 
         {/* ── 1. HERO ── */}
         <section className="relative pt-[140px] md:pt-[180px] pb-20 md:pb-28 px-6 md:px-16 overflow-hidden pixel-grid border-b border-line">
@@ -73,9 +68,9 @@ const About = () => {
               transition={{ duration: 0.6, delay: 0.1 }}
               className="font-display-lg text-display-lg-mobile md:text-display-lg text-foreground leading-tight tracking-tight"
             >
-              Built for students.
+              Learn backend engineering
               <br />
-              <span className="text-surface-tint font-medium">Open to everyone.</span>
+              <span className="text-surface-tint font-medium">by breaking things.</span>
             </motion.h1>
 
             <motion.p
@@ -84,7 +79,7 @@ const About = () => {
               transition={{ duration: 0.6, delay: 0.2 }}
               className="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mx-auto leading-relaxed"
             >
-              MimirNest is an open-source platform built to help students learn, build, and launch — a collection of tools and resources designed to make everyday student life simpler.
+              Mimir Nest is an open-source engineering practice platform where students and engineers design real systems, watch them fail and debug them: the way technical interviews actually test now.
             </motion.p>
           </div>
         <div className="relative z-10 mx-auto mt-10 max-w-5xl sm:mt-14">
@@ -103,15 +98,15 @@ const About = () => {
           <motion.section variants={itemVariants} className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
             <div className="md:col-span-5">
               <h2 className="font-headline-lg text-2xl md:text-3xl text-foreground leading-snug max-w-sm">
-                A simpler place for useful student resources.
+                The prep stack trains the wrong skill.
               </h2>
             </div>
             <div className="md:col-span-7 space-y-6 text-on-surface-variant font-body-md text-base leading-relaxed">
               <p>
-                College often means jumping between calculators, study tools, course platforms, placement resources, project ideas, and student benefits.
+                Most prep still means memorizing patterns in a blank editor. Interviews now hand you a codebase you didn't write, a failing test and a clock.
               </p>
               <p>
-                Mimir Nest brings useful parts of that experience together in one place — without putting the core experience behind a paywall.
+                Mimir Nest is one loop: build a system, break it, debug it. It is free and open source, and the core stays that way.
               </p>
             </div>
           </motion.section>
@@ -120,10 +115,10 @@ const About = () => {
           <motion.section variants={itemVariants} className="space-y-12 border-t border-border/40 pt-16">
             <div className="max-w-md">
               <h3 className="font-label-caps text-xs text-surface-tint tracking-widest uppercase font-semibold mb-2">
-                Unified Ecosystem
+                One loop
               </h3>
               <p className="font-body-md text-sm text-on-surface-variant leading-relaxed">
-                Mimir Nest consolidates four fundamental pillars of student preparation into a single cohesive workflow.
+                Everything on the site either feeds the build, break, debug loop or stays out of its way.
               </p>
             </div>
 
@@ -179,7 +174,7 @@ const About = () => {
             </div>
             <div className="md:col-span-7">
               <p className="font-body-md text-sm text-on-surface-variant leading-relaxed">
-                Mimir Nest started as a simple idea: make useful student resources easier to find and easier to use. The platform is created and maintained by{" "}
+                Mimir Nest is created and maintained by{" "}
                 <a
                   href="https://www.linkedin.com/in/sachinskyte"
                   target="_blank"
@@ -188,7 +183,7 @@ const About = () => {
                 >
                   Sachin Patel
                 </a>{" "}
-                for college students.
+                and open to contributors: engineers with a production war story can turn it into a challenge.
               </p>
             </div>
           </motion.section>
@@ -196,19 +191,20 @@ const About = () => {
           {/* ── 6. CLOSING ── */}
           <motion.section variants={itemVariants} className="text-center py-12 space-y-6">
             <p className="font-body-lg text-lg text-foreground font-medium italic tracking-wide">
-              Everything You Need to Learn, Build & Launch.
+              Build it. Break it. Debug it.
             </p>
             <div className="pt-2">
-              <button
-                onClick={handleExplore}
-                className="inline-flex items-center gap-2 text-surface-tint hover:text-surface-tint-hover font-semibold tracking-wider font-label-caps text-xs uppercase cursor-pointer border-none bg-transparent"
+              <Link
+                href="/#loop"
+                className="inline-flex items-center gap-2 text-surface-tint hover:underline font-semibold tracking-wider font-label-caps text-xs uppercase"
               >
-                <span>Explore Mimir Nest</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
+                <span>See the loop</span>
+                <ArrowRight className="w-4 h-4" aria-hidden />
+              </Link>
             </div>
           </motion.section>
         </motion.div>
+        </main>
       </div>
 
       <Footer />

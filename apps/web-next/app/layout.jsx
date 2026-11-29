@@ -2,6 +2,7 @@ import { Fraunces, Inter, JetBrains_Mono, Press_Start_2P } from "next/font/googl
 import { Toaster } from "sonner";
 import Script from "next/script";
 import CookieBanner from "@/components/layout/CookieBanner";
+import SkipLink from "@/components/layout/SkipLink";
 import "./globals.css";
 
 const inter = Inter({
@@ -17,7 +18,7 @@ const pixel = Press_Start_2P({ variable: "--font-pixel", weight: "400", subsets:
 // runs before paint so a reader who chose dark doesn't see a white flash; everyone else gets white, whatever their OS says
 const THEME_SCRIPT = `try{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}`;
 // swaps the tab title while the visitor is on another tab; restores whatever the page's title is when they return
-const AWAY_SCRIPT = `(function(){var AWAY=["Come back! 👀 · Mimir Nest","We miss you already 🥺","Your study streak is waiting ⏳","Psst… your tab is still here 👋"],real=null;document.addEventListener("visibilitychange",function(){if(document.hidden){real=document.title;document.title=AWAY[Math.floor(Math.random()*AWAY.length)]}else if(real!==null){if(AWAY.indexOf(document.title)!==-1)document.title=real;real=null}})})()`;
+const AWAY_SCRIPT = `(function(){var AWAY=["Come back! 👀 · Mimir Nest","We miss you already 🥺","Your incident is still open ⏳","Psst… your tab is still here 👋"],real=null;document.addEventListener("visibilitychange",function(){if(document.hidden){real=document.title;document.title=AWAY[Math.floor(Math.random()*AWAY.length)]}else if(real!==null){if(AWAY.indexOf(document.title)!==-1)document.title=real;real=null}})})()`;
 
 export const viewport = {
   themeColor: [
@@ -28,36 +29,24 @@ export const viewport = {
 
 export const metadata = {
   metadataBase: new URL("https://mimirnest.vercel.app"),
+  // no title template: every page title already ends with the brand, a template doubled it
   title: {
-    default: "Mimir Nest | Open-Source Platform for Students — Learn, Build & Launch",
-    template: "%s | Mimir Nest",
+    default: "Mimir Nest | Build it. Break it. Debug it.",
   },
-  description: "MimirNest is an open-source platform built to help students learn, build, and launch. Access free academic, productivity, DSA placement prep, system design guides, and career resources.",
+  description: "Mimir Nest is a free, open-source engineering practice platform: fix planted bugs in realistic codebases in Bug Squash Arena, and design systems on an interactive canvas. Learn backend engineering by breaking things.",
   keywords: [
-    "open-source platform",
-    "open-source student platform",
-    "open-source learning platform",
-    "open-source DSA preparation",
-    "open-source project",
-    "college student tools",
-    "student productivity tools",
-    "college productivity",
-    "student learning platform",
-    "DSA preparation",
-    "coding interview preparation",
-    "placement preparation",
-    "student roadmaps",
-    "developer roadmaps",
-    "student projects",
-    "student portfolio",
-    "college resources",
-    "study tools",
-    "free student tools",
-    "career preparation for students"
+    "bug squash interview",
+    "debugging practice",
+    "debugging interview preparation",
+    "system design simulator",
+    "system design practice",
+    "system design interview",
+    "backend engineering practice",
+    "incident debugging",
+    "open-source engineering platform",
+    "placement DSA preparation",
+    "coding interview preparation"
   ],
-  alternates: {
-    canonical: "/",
-  },
   icons: {
     icon: [
       { url: "/favicon.ico?v=2", sizes: "any" },
@@ -74,8 +63,8 @@ export const metadata = {
     type: "website",
     locale: "en_US",
     url: "https://mimirnest.vercel.app",
-    title: "Mimir Nest | Open-Source Platform for Students — Learn, Build & Launch",
-    description: "MimirNest is an open-source platform built to help students learn, build, and launch. Access free academic, productivity, DSA placement prep, system design guides, and career resources.",
+    title: "Mimir Nest | Build it. Break it. Debug it.",
+    description: "Mimir Nest is a free, open-source engineering practice platform: fix planted bugs in realistic codebases in Bug Squash Arena, and design systems on an interactive canvas. Learn backend engineering by breaking things.",
     siteName: "Mimir Nest",
     images: [
       {
@@ -88,8 +77,8 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Mimir Nest | Open-Source Platform for Students — Learn, Build & Launch",
-    description: "MimirNest is an open-source platform built to help students learn, build, and launch. Access free academic, productivity, DSA placement prep, system design guides, and career resources.",
+    title: "Mimir Nest | Build it. Break it. Debug it.",
+    description: "Mimir Nest is a free, open-source engineering practice platform: fix planted bugs in realistic codebases in Bug Squash Arena, and design systems on an interactive canvas. Learn backend engineering by breaking things.",
     images: ["/logo/logo.png"],
   },
   robots: {
@@ -125,7 +114,7 @@ export default function RootLayout({ children }) {
     "@type": "WebSite",
     "name": "Mimir Nest",
     "url": "https://mimirnest.vercel.app",
-    "description": "MimirNest is an open-source platform built to help students learn, build, and launch.",
+    "description": "Mimir Nest is a free, open-source engineering practice platform: fix planted bugs in realistic codebases in Bug Squash Arena, and design systems on an interactive canvas. Learn backend engineering by breaking things.",
     "license": "https://opensource.org/licenses/MIT",
     "potentialAction": {
       "@type": "SearchAction",
@@ -144,6 +133,7 @@ export default function RootLayout({ children }) {
         className={`${inter.className} bg-mn-background text-on-background antialiased`}
         suppressHydrationWarning
       >
+        <SkipLink />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}

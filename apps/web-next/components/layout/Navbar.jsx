@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import {
   Menu,
   X,
-  BookOpen,
   LogOut,
   User as UserIcon,
   Github,
@@ -79,7 +78,7 @@ const Navbar = () => {
       ref={dropdownRef}
       suppressHydrationWarning
       className={cn(
-        "fixed top-0 left-0 right-0 z-50 transition-all duration-300 ease-in-out hidden md:block",
+        "fixed top-0 left-0 right-0 z-50 transition-all duration-300 ease-in-out hidden lg:block",
         "bg-bg/95 backdrop-blur-sm border-b border-line",
         scrolled ? "py-2" : "py-2.5"
       )}
@@ -96,6 +95,22 @@ const Navbar = () => {
         <div className="flex items-center gap-0.5">
           {categories.map((cat, idx) => {
             const isCategoryActive = cat.items.some((item) => pathname === item.path || pathname.startsWith(item.path + "/"));
+            if (cat.path) {
+              return (
+                <div key={cat.key} className="relative py-2">
+                  <Link
+                    href={cat.path}
+                    className={cn(
+                      "whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[12px] uppercase tracking-wide flex items-center gap-1.5 text-muted-foreground hover:bg-panel2 hover:text-fg",
+                      isCategoryActive ? "bg-panel2 text-fg" : ""
+                    )}
+                  >
+                    <span className="text-[10px] text-outline">0{idx + 1}</span>{cat.label}
+                  </Link>
+                  {isCategoryActive && <span aria-hidden className="absolute -bottom-1 left-1/2 size-1.5 -translate-x-1/2 bg-surface-tint" />}
+                </div>
+              );
+            }
             return (
               <div
                 key={cat.key}
@@ -156,17 +171,6 @@ const Navbar = () => {
             );
           })}
 
-          {/* Blog link */}
-          <Link
-            href="/blog"
-            className={cn(
-              "whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[12px] uppercase tracking-wide text-muted-foreground hover:bg-panel2 hover:text-fg",
-              pathname.startsWith("/blog") ? "bg-panel2 text-fg" : ""
-            )}
-          >
-            Blog
-          </Link>
-
           {/* GitHub link */}
           <a
             href="https://github.com/Mimir-nest/mimir-nest"
@@ -184,10 +188,10 @@ const Navbar = () => {
         <div className="flex items-center gap-2">
           <ThemeToggle />
           <Link
-            href="/#features"
+            href="/arena"
             className="pop rounded-full bg-primary text-primary-foreground px-4 py-1.5 font-medium text-sm hover:-translate-y-0.5 transition-transform"
           >
-            Explore Tools
+            Start debugging
           </Link>
 
           {mounted && isAuthenticated ? (
@@ -261,7 +265,7 @@ const MobileNav = () => {
   }, [isOpen]);
 
   return (
-    <nav suppressHydrationWarning className="md:hidden fixed top-0 w-full z-50 bg-bg/95 backdrop-blur-sm px-4 sm:px-6 h-16 flex justify-between items-center border-b border-line">
+    <nav suppressHydrationWarning className="lg:hidden fixed top-0 w-full z-50 bg-bg/95 backdrop-blur-sm px-4 sm:px-6 h-16 flex justify-between items-center border-b border-line">
       <Link href="/" className="flex items-center gap-2.5 hover:opacity-80 transition-opacity">
         <Logo size={26} />
         <span className="kicker !text-fg">Mimir Nest</span>
@@ -285,15 +289,33 @@ const MobileNav = () => {
           <div className="px-4 py-6 space-y-2 max-h-[calc(100vh-4rem)] overflow-y-auto">
             {categories.map((cat) => {
               const isExpanded = expandedSection === cat.key;
+              if (cat.path) {
+                return (
+                  <Link
+                    key={cat.key}
+                    href={cat.path}
+                    className={cn(
+                      "flex items-center w-full px-4 py-3 rounded-lg text-sm font-semibold transition-colors",
+                      pathname === cat.path || pathname.startsWith(cat.path + "/")
+                        ? "bg-surface-container-high text-surface-tint"
+                        : "text-on-surface-variant hover:text-surface-tint hover:bg-surface-container"
+                    )}
+                  >
+                    {cat.label}
+                  </Link>
+                );
+              }
               return (
                 <div key={cat.key} className="space-y-1">
                   <button
                     suppressHydrationWarning
                     onClick={() => setExpandedSection(isExpanded ? null : cat.key)}
+                    aria-expanded={isExpanded}
                     className="flex justify-between items-center w-full px-4 py-3 rounded-lg text-sm font-semibold text-on-surface-variant hover:text-surface-tint hover:bg-surface-container transition-colors border-none bg-transparent text-left"
                   >
                     <span>{cat.label}</span>
                     <span
+                      aria-hidden
                       className="text-[10px] transition-transform duration-200"
                       style={{ transform: isExpanded ? "rotate(90deg)" : "rotate(0deg)" }}
                     >
@@ -330,20 +352,6 @@ const MobileNav = () => {
                 </div>
               );
             })}
-
-            {/* Blog Link */}
-            <Link
-              href="/blog"
-              className={cn(
-                "flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold transition-colors",
-                pathname.startsWith("/blog")
-                  ? "bg-surface-container-high text-surface-tint font-semibold"
-                  : "text-on-surface-variant hover:text-surface-tint hover:bg-surface-container"
-              )}
-            >
-              <BookOpen className="h-5 w-5 flex-shrink-0 text-surface-tint" />
-              Blog
-            </Link>
 
             {/* GitHub Link */}
             <a
