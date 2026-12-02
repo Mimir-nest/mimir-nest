@@ -7,11 +7,22 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "build": "node -e \"console.log('No build required for API')\"",
+    "db:pull": "drizzle-kit pull --config drizzle.config.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
+    "dotenv": "^18.0.10",
+    "drizzle-orm": "^0.45.4",
     "express": "^4.21.0",
+    "jsonwebtoken": "^9.0.3",
+    "nodemailer": "^10.6.2",
+    "postgres": "^4.2.0",
     "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "drizzle-kit": "^0.31.11"
   }
 }

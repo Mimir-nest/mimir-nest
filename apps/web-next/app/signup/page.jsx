@@ -110,7 +110,7 @@ export default function SignUpPage() {
           setIsSubmitting(false);
           setRegisteredEmail(email.trim());
           setSignupSuccess(true);
-          toast.success(res?.message || "Account created! Please check your email to verify.");
+          toast.success(res?.message || "Verification email sent. Verify your email to create your account.");
         }, 500);
       } catch (err) {
         setShowProgress(false);

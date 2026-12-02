@@ -90,6 +90,8 @@ Copy `.env.example` to set up environment variables:
 - `CORS_ORIGIN`: Allowed CORS origin for the API (default: `http://localhost:3000`)
 - `CONTENT_DIR`: Data directory path relative to `apps/api` (default: `content`)
 
+For account authentication, create `apps/api/.env` from `apps/api/.env.example`. Set `DATABASE_URL` to the Neon PostgreSQL connection string, generate a separate `JWT_SECRET` with at least 32 bytes of entropy, and configure the SMTP variables plus `EMAIL_FROM` to enable verification emails. The API uses the existing `users`, `problems`, `bookmarks`, and `progress` tables, plus `pending_signups` for accounts awaiting email verification; the Drizzle models are in `apps/api/src/db/schema.js`.
+
 ## Bug Squash Arena (`/arena`)
 
 Challenges live in `challenges/<slug>/` (`mimir.yaml`, `tickets/`, `src/`, `test/`, `__graders__/`). The IDE runs them entirely in the browser with WebContainers, so it needs desktop Chrome, Edge or Firefox. Grading works with no configuration; these variables in `apps/web-next/.env.local` turn on the rest:
