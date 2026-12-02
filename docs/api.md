@@ -1,6 +1,6 @@
 # Mimir Nest API
 
-The Mimir Nest API is a lightweight Express-based Content Delivery API serving static JSON data content such as courses, roadmaps, placement DSA metadata, and student perks. All query parameters are strictly validated using `zod`.
+The Mimir Nest API is an Express API serving static JSON content and account authentication backed by the existing Neon PostgreSQL database through Drizzle ORM. Content query parameters and authentication request bodies are validated using `zod`.
 
 ## Base URL
 
@@ -11,7 +11,11 @@ The Mimir Nest API is a lightweight Express-based Content Delivery API serving s
 
 ## Authentication
 
-- **Authentication**: Not currently required. The API is entirely public.
+- Public content endpoints do not require authentication.
+- Pending signups are held in `pending_signups` with bcrypt password hashes and hashed verification tokens. A row is moved into the existing `users` table only after email verification succeeds; plaintext passwords and verification tokens are not stored.
+- A verified sign-in creates a seven-day JWT in an HTTP-only cookie. `/auth/me` requires that cookie.
+- Email verification links expire after 24 hours. Configure SMTP before enabling signup or resend-verification.
+- Keep `DATABASE_URL`, `JWT_SECRET`, and SMTP credentials in the ignored `apps/api/.env` file. `JWT_SECRET` must contain at least 32 bytes. Set `WEB_APP_URL` to the frontend origin and `CORS_ORIGIN` to its allowed origin(s), comma-separated.
 
 ---
 
@@ -20,11 +24,39 @@ The Mimir Nest API is a lightweight Express-based Content Delivery API serving s
 | Method | Endpoint | Description |
 |:---|:---|:---|
 | `GET` | `/health` | Server health check endpoint |
+| `POST` | `/auth/signup` | Save a pending signup and send an email-verification link |
+| `POST` | `/auth/login` | Sign in a verified account and set its session cookie |
+| `GET` | `/auth/me` | Return the current authenticated user |
+| `POST` | `/auth/logout` | Clear the session cookie |
+| `POST` | `/auth/verify-email` | Verify an account using the emailed token |
+| `POST` | `/auth/resend-verification` | Send a new verification link |
 | `GET` | `/projects` | Retrieve project templates and code comparison archives |
 | `GET` | `/courses` | Retrieve curated university and professional courses |
 | `GET` | `/perks` | Retrieve verified student email benefits and SaaS discount packs |
 | `GET` | `/placement` | Retrieve target companies and featured tracks for placements |
 | `GET` | `/roadmaps` | Retrieve engineering discipline learning tracks and roadmaps |
+
+### Authentication request examples
+
+```json
+POST /auth/signup
+{
+  "name": "Ada Lovelace",
+  "email": "ada@example.com",
+  "password": "a-long-password",
+  "confirmpass": "a-long-password"
+}
+```
+
+```json
+POST /auth/login
+{
+  "email": "ada@example.com",
+  "password": "a-long-password"
+}
+```
+
+Signup requires SMTP settings and returns `201` with a verification message; it does not create a `users` row. Successful verification creates the verified user and removes the pending signup atomically. Login returns `200` and sets the HTTP-only session cookie only for verified users. Invalid credentials return `401`; an unverified account returns `403`; missing database, JWT, or email configuration returns `503`.
 
 ---
 
