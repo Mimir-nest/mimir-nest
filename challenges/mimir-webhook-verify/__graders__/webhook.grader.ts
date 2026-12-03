@@ -32,10 +32,11 @@ test("rejects a webhook timestamped more than five minutes in the future", () =>
 test("accepts small clock skew", () => {
   const t = NOW - 4 * 60;
   assert.equal(send(buildHeader(t, [sign(SECRET, t, body)])), 200);
+  assert.equal(send(buildHeader(t, [sign(OLD_SECRET, t, body), sign(SECRET, t, body)])), 200);
 });
 
 test("rejects a malformed timestamp", () => {
-  assert.equal(send(`t=soon,v1=${sign(SECRET, NOW, body)}`), 401);
+  assert.equal(send(`t=soon,v1=${sign(SECRET, Number.NaN, body)}`), 401);
 });
 
 test("during key rotation, one matching signature is enough", () => {

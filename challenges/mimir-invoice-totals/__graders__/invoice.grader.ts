@@ -27,4 +27,6 @@ test("matches the accounting system for a large order", () => {
 test("small unit prices multiply exactly", () => {
   const text = renderInvoice({ lines: [{ sku: "api", quantity: 3 }, { sku: "storage", quantity: 7 }, { sku: "sms", quantity: 9 }], taxRatePercent: 0 });
   assert.deepEqual(amounts(text), ["$0.21", "$2.45", "$10.35", "$13.01", "$0.00", "$13.01"]);
+  const taxed = renderInvoice({ lines: [{ sku: "seat", quantity: 6 }], discountPercent: 10, taxRatePercent: 7 });
+  assert.equal(amounts(taxed).at(-1), "$115.51");
 });

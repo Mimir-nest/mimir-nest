@@ -42,4 +42,6 @@ test("the cache still saves database reads", async () => {
   const service = new DashboardService(db);
   for (let i = 0; i < 5; i++) await renderDashboard(service, "ten_acme", "u_1", "hi");
   assert.equal(db.reads, 1);
+  assert.deepEqual((await service.get("ten_globex", "u_1")).widgets, [], "another tenant was served the cached dashboard");
+  assert.equal(db.reads, 2);
 });

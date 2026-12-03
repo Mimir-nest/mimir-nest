@@ -26,6 +26,8 @@ test("a single short page is still exported", async () => {
 test("an empty table exports just the header", async () => {
   const csv = await exportCustomers(new MemoryCustomerRepo([]), 100);
   assert.equal(csv, "id,email,company,plan,createdAt");
+  const one = await exportCustomers(new MemoryCustomerRepo(makeCustomers(1)), 100);
+  assert.equal(one.split("\n").length, 2, "a one-customer table lost its row");
 });
 
 test("commas and quotes in a field stay in one column", async () => {

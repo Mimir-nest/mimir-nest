@@ -1,33 +1,27 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fetchPage } from "../src/paginate.ts";
-import { MemoryCustomerRepo } from "../src/repo.ts";
-import { toCsvHeader, toCsvRow } from "../src/csv.ts";
-import { makeCustomers } from "../src/seed.ts";
 import { exportCustomers } from "../src/export.ts";
+import { MemoryCustomerRepo } from "../src/repo.ts";
+import { makeCustomers } from "../src/seed.ts";
 
-test("first page returns pageSize rows and a cursor", async () => {
-  const repo = new MemoryCustomerRepo(makeCustomers(25));
-  const page = await fetchPage(repo, null, 10);
-  assert.equal(page.items.length, 10);
-  assert.equal(page.items[0].id, 1);
-  assert.equal(page.nextCursor, 10);
+const idsIn = (csv: string) => csv.split("\n").slice(1).map((line) => Number(line.split(",")[0]));
+const exportN = (n: number, pageSize: number) => exportCustomers(new MemoryCustomerRepo(makeCustomers(n)), pageSize);
+
+test("exports every customer when there are several pages", async () => {
+  assert.equal(idsIn(await exportN(25, 10)).length, 25);
 });
 
-test("last page has no cursor", async () => {
-  const repo = new MemoryCustomerRepo(makeCustomers(25));
-  const page = await fetchPage(repo, 20, 10);
-  assert.deepEqual(page.items.map((c) => c.id), [21, 22, 23, 24, 25]);
-  assert.equal(page.nextCursor, null);
+test("exports every customer when the count is an exact multiple of the page size", async () => {
+  assert.equal(idsIn(await exportN(20, 10)).length, 20);
 });
 
-test("csv header and a plain row", () => {
-  const [customer] = makeCustomers(1);
-  assert.equal(toCsvHeader(), "id,email,company,plan,createdAt");
-  assert.equal(toCsvRow(customer), "1,user1@example.com,Company 1,free,2025-01-01T00:00:00.000Z");
+test("a single short page is still exported", async () => {
+  assert.deepEqual(idsIn(await exportN(3, 100)), [1, 2, 3]);
 });
 
-test("exportCustomers writes a row for every customer", async () => {
-  const csv = await exportCustomers(new MemoryCustomerRepo(makeCustomers(25)), 10);
-  assert.equal(csv.split("\n").length, 26, "expected a header plus 25 customers");
+test("one customer produces a header and a plain row", async () => {
+  assert.deepEqual((await exportN(1, 100)).split("\n"), [
+    "id,email,company,plan,createdAt",
+    "1,user1@example.com,Company 1,free,2025-01-01T00:00:00.000Z",
+  ]);
 });
