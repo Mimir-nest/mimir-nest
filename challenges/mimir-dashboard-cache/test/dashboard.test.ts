@@ -29,3 +29,13 @@ test("entries expire after the TTL", async () => {
   await service.get("ten_acme", "u_7");
   assert.equal(db.reads, 2);
 });
+
+test("two tenants with the same user id get their own dashboards", async () => {
+  const db = new DashboardDb();
+  const churn = { id: "w9", kind: "churn", title: "Globex churn" } as const;
+  await db.saveWidgets("ten_acme", "u_1", [revenue]);
+  await db.saveWidgets("ten_globex", "u_1", [churn]);
+  const service = new DashboardService(db);
+  await service.get("ten_acme", "u_1");
+  assert.deepEqual((await service.get("ten_globex", "u_1")).widgets, [churn]);
+});

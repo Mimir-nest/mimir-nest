@@ -28,3 +28,9 @@ test("keeps a separate bucket per customer", async () => {
   assert.equal((await limiter.take("cus_noisy")).allowed, false);
   assert.equal((await limiter.take("cus_quiet")).allowed, true);
 });
+
+test("a concurrent burst never exceeds capacity", async () => {
+  const limiter = new TokenBucketLimiter(new MemoryStore(), { capacity: 5, refillPerSec: 1, clock: () => 0, logger: quiet });
+  const decisions = await Promise.all(Array.from({ length: 20 }, () => limiter.take("cus_acme")));
+  assert.equal(decisions.filter((d) => d.allowed).length, 5);
+});

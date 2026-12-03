@@ -937,6 +937,7 @@ function Editor() {
     return challengeSlug ? getProblemBySlug(challengeSlug) : null;
   }, [challengeSlug]);
 
+  const [coarse] = useState(() => typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches);
   const [nodes, setNodes] = useState(initialNodes);
   const [loading, setloading] = useState(false);
   const [edges, setEdges] = useState(initialEdges);
@@ -1441,9 +1442,9 @@ function Editor() {
                 nodes={nodes}
                 edges={edges}
                 nodeTypes={nodeTypes}
-                onNodesChange={isSolutionMode ? undefined : onNodesChange}
+                onNodesChange={onNodesChange}
                 onEdgesChange={isSolutionMode ? undefined : onEdgesChange}
-                nodesDraggable={!isSolutionMode}
+                nodesDraggable
                 nodesConnectable={!isSolutionMode}
                 elementsSelectable={true}
                 onConnect={(connection) => {
@@ -1493,8 +1494,11 @@ function Editor() {
                 snapToGrid
                 snapGrid={snapGrid}
                 fitView
-                selectionOnDrag={!isSolutionMode}
-                panOnDrag={[1, 2]}
+                selectionOnDrag={!isSolutionMode && !coarse}
+                panOnDrag={isSolutionMode || coarse ? true : [1, 2]}
+                zoomOnPinch
+                panOnScroll={false}
+                zoomOnScroll
                 defaultEdgeOptions={defaultEdgeOptions}
                 proOptions={proOptions}
               >
@@ -2005,6 +2009,7 @@ function Editor() {
         .react-flow__edge.selected .react-flow__edge-text {
           fill: rgb(var(--c-accent));
         }
+        .react-flow__pane, .react-flow__renderer { touch-action: none; }
         .react-flow__controls {
           bottom: 18px;
           left: 18px;

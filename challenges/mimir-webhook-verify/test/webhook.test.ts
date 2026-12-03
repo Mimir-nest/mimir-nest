@@ -33,3 +33,8 @@ test("rejects a tampered body", () => {
 test("parses the header", () => {
   assert.deepEqual(parseHeader("t=12,v1=aa,v1=bb"), { timestamp: 12, signatures: ["aa", "bb"] });
 });
+
+test("rejects a webhook with a timestamp but no signature", () => {
+  const res = handleWebhook({ headers: { "mimir-signature": `t=${NOW}` }, rawBody: body }, deps());
+  assert.equal(res.status, 401);
+});

@@ -20,3 +20,9 @@ test("omits the discount line when there is no discount", () => {
   const text = renderInvoice({ lines: [{ sku: "seat", quantity: 1 }], taxRatePercent: 0 });
   assert.doesNotMatch(text, /Discount/);
 });
+
+test("tax of exactly half a cent rounds up", () => {
+  // $294.00 x 8.25% = $24.255 -> $24.26
+  const text = renderInvoice({ lines: [{ sku: "support", quantity: 6 }], taxRatePercent: 8.25 });
+  assert.deepEqual(amounts(text).slice(-2), ["$24.26", "$318.26"]);
+});

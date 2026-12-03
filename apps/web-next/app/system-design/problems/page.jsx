@@ -26,7 +26,6 @@ import CompanyLogo from "@/components/common/CompanyLogo";
 
 
 
-import { PixelScene } from "@/components/pixel";
 const difficultyColors = {
   Easy: {
     bg: "bg-emerald-500/10",
@@ -85,7 +84,7 @@ export default function SystemDesignProblemsPage() {
       <Navbar />
 
       {/* ── FLAGSHIP HERO SECTION (Matches Mimir Nest Flagship Style) ── */}
-      <section className="relative pt-[130px] md:pt-[160px] pb-16 md:pb-20 px-6 md:px-16 overflow-hidden pixel-grid border-b border-line">
+      <section className="relative pt-[130px] md:pt-[160px] pb-16 md:pb-20 px-6 md:px-16 overflow-hidden border-b border-line">
 
         <div className="max-w-7xl mx-auto relative z-10">
           <div className="flex flex-col items-center text-center max-w-3xl mx-auto">
@@ -152,9 +151,6 @@ export default function SystemDesignProblemsPage() {
               </Link>
             </div>
           </div>
-        </div>
-        <div className="relative z-10 mx-auto mt-10 max-w-5xl sm:mt-14">
-          <div className="frame"><PixelScene kind="prepare" h={90} /></div>
         </div>
       </section>
 

@@ -36,3 +36,11 @@ test("runs jobs in the order they were enqueued", async () => {
 test("backoff doubles from one second", () => {
   assert.deepEqual([1, 2, 3, 4].map(backoffMs), [1_000, 2_000, 4_000, 8_000]);
 });
+
+test("a failing handler leaves the job pending for a retry", async () => {
+  const store = new JobStore();
+  const job = await store.enqueue("payout", {});
+  const handlers = { payout: async () => { throw new Error("processor timeout"); } };
+  await new Worker(store, handlers, { id: "w1", clock: () => 0, logger: quiet }).tick();
+  assert.equal((await store.get(job.id))?.status, "pending");
+});

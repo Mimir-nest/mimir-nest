@@ -4,6 +4,7 @@ import { fetchPage } from "../src/paginate.ts";
 import { MemoryCustomerRepo } from "../src/repo.ts";
 import { toCsvHeader, toCsvRow } from "../src/csv.ts";
 import { makeCustomers } from "../src/seed.ts";
+import { exportCustomers } from "../src/export.ts";
 
 test("first page returns pageSize rows and a cursor", async () => {
   const repo = new MemoryCustomerRepo(makeCustomers(25));
@@ -24,4 +25,9 @@ test("csv header and a plain row", () => {
   const [customer] = makeCustomers(1);
   assert.equal(toCsvHeader(), "id,email,company,plan,createdAt");
   assert.equal(toCsvRow(customer), "1,user1@example.com,Company 1,free,2025-01-01T00:00:00.000Z");
+});
+
+test("exportCustomers writes a row for every customer", async () => {
+  const csv = await exportCustomers(new MemoryCustomerRepo(makeCustomers(25)), 10);
+  assert.equal(csv.split("\n").length, 26, "expected a header plus 25 customers");
 });

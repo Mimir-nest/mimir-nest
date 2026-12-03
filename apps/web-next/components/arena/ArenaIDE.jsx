@@ -78,22 +78,15 @@ const lineTone = (line) =>
 const handleCls = "bg-outline-variant hover:bg-surface-tint/60 data-[resize-handle-state=drag]:bg-surface-tint transition-colors";
 
 function defineTheme(monaco) {
-  // Colours are the site's tokens from tailwind.config.js / globals.css.
-  monaco.editor.defineTheme("mimir", {
-    base: "vs-dark",
-    inherit: true,
-    rules: [],
-    colors: {
-      "editor.background": "#FFFFFF",
-      "editor.lineHighlightBackground": "#FFFFFF",
-      "editorCursor.foreground": "#087BCB",
-      "editor.selectionBackground": "#FF5A3633",
-      "editorLineNumber.foreground": "#858C96",
-      "editorLineNumber.activeForeground": "#14171C",
-      "editorWidget.background": "#FFFFFF",
-      "editorWidget.border": "#C9CED6",
-      focusBorder: "#087BCB",
-    },
+  // One theme per site mode (data-theme on <html>); syntax colours come from the vs / vs-dark base.
+  const common = { "editorCursor.foreground": "#087BCB", focusBorder: "#087BCB" };
+  monaco.editor.defineTheme("mimir-light", {
+    base: "vs", inherit: true, rules: [],
+    colors: { ...common, "editor.background": "#FFFFFF", "editor.lineHighlightBackground": "#F3F5F8", "editor.selectionBackground": "#087BCB33", "editorLineNumber.foreground": "#858C96", "editorLineNumber.activeForeground": "#14171C", "editorWidget.background": "#FFFFFF", "editorWidget.border": "#C9CED6" },
+  });
+  monaco.editor.defineTheme("mimir-dark", {
+    base: "vs-dark", inherit: true, rules: [],
+    colors: { ...common, "editor.background": "#0A0A0A", "editor.lineHighlightBackground": "#171717", "editor.selectionBackground": "#087BCB55", "editorLineNumber.foreground": "#6B7280", "editorLineNumber.activeForeground": "#E5E7EB", "editorWidget.background": "#111111", "editorWidget.border": "#262626" },
   });
   // Syntax errors only: the editor has no node typings, the sandbox is the source of truth.
   const ts = monaco.languages.typescript;
@@ -124,7 +117,21 @@ function useInterviewTimer(slug, minutes) {
 
 const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
+function useDarkMode() {
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    const el = document.documentElement;
+    const read = () => setDark(el.getAttribute("data-theme") === "dark");
+    read();
+    const mo = new MutationObserver(read);
+    mo.observe(el, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => mo.disconnect();
+  }, []);
+  return dark;
+}
+
 export default function ArenaIDE({ meta, initialFiles }) {
+  const dark = useDarkMode();
   const slug = meta.slug;
   const ticketPath = Object.keys(initialFiles).find((p) => p.startsWith("tickets/"));
   const [files, setFiles] = useState(initialFiles);
@@ -241,11 +248,9 @@ export default function ArenaIDE({ meta, initialFiles }) {
       await syncFiles();
       const visibleOk = await runSuite("visible", meta.visibleTestCmd);
       if (!withGraders) return;
-      if (!visibleOk) {
-        log("✗ visible suite failed; fix it before the graders run.");
-        return;
-      }
-      if (await runSuite("hidden", meta.hiddenTestCmd)) await onAllGradersPass();
+      // Hidden graders always run; the incident only closes when both suites pass.
+      const hiddenOk = await runSuite("hidden", meta.hiddenTestCmd);
+      if (visibleOk && hiddenOk) await onAllGradersPass();
     } catch (err) {
       log(`✗ ${err.message}`);
       toast.error(err.message);
@@ -594,7 +599,7 @@ export default function ArenaIDE({ meta, initialFiles }) {
                       path={active}
                       value={files[active]}
                       language={LANG[active.split(".").at(-1)] ?? "plaintext"}
-                      theme="mimir"
+                      theme={dark ? "mimir-dark" : "mimir-light"}
                       beforeMount={defineTheme}
                       loading={<Loader2 className="w-5 h-5 animate-spin text-outline" aria-label="Loading editor" />}
                       onMount={(editor, monaco) => editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => runRef.current(true))}
@@ -782,7 +787,7 @@ export default function ArenaIDE({ meta, initialFiles }) {
                           </div>
                         );
                       })}
-                      {hiddenTotal > 0 && hiddenPassed === hiddenTotal && suiteState.hidden === "passed" && (
+                      {hiddenTotal > 0 && hiddenPassed === hiddenTotal && suiteState.hidden === "passed" && suiteState.visible === "passed" && (
                         <a href={`/arena/incident/${slug}/autopsy`} className="flex items-center gap-2 p-3 rounded-lg border border-emerald-500/50 bg-emerald-500/10 text-good font-medium hover:bg-emerald-500/15">
                           <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden /> All {hiddenTotal} hidden graders pass. Write the autopsy →
                         </a>
