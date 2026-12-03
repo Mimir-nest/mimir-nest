@@ -105,7 +105,7 @@ const Footer = () => {
           <p className="text-muted-foreground font-body-md text-sm text-center sm:text-left">
             © {currentYear} Mimir Nest. All rights reserved.
           </p>
-          <div className="flex space-x-6 text-sm text-muted-foreground">
+          <div className="flex flex-wrap justify-center gap-x-6 gap-y-1 text-sm text-muted-foreground">
             <span>
               Built by{" "}
               <a
@@ -115,6 +115,15 @@ const Footer = () => {
                 className="underline hover:text-foreground transition-colors font-medium"
               >
                 Sachin Patel
+              </a>
+            </span>
+            <span>
+              Contributors:{" "}
+              <a href="https://www.linkedin.com/in/shubham-sharma-b598912a7/" target="_blank" rel="noopener noreferrer" className="underline hover:text-foreground transition-colors font-medium">
+                Shubham Sharma
+              </a>{", "}
+              <a href="https://www.linkedin.com/in/prabjyotsingh996/" target="_blank" rel="noopener noreferrer" className="underline hover:text-foreground transition-colors font-medium">
+                Prabjyot Singh
               </a>
             </span>
           </div>

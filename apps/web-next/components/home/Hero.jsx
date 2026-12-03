@@ -7,6 +7,11 @@ const Hero = ({ incident, count }) => (
     <div aria-hidden className="grid-fine grid-fade absolute inset-0" />
     <div className="relative mx-auto grid max-w-7xl gap-14 px-4 pb-20 pt-28 sm:px-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center lg:pb-28 lg:pt-36">
       <div>
+        <a href="https://mintlify.com" target="_blank" rel="noopener noreferrer" className="mb-4 inline-flex items-center gap-2 font-mono text-xs text-on-surface-variant hover:text-fg">
+          <img src="/mintlify.png" alt="" width={18} height={18} className="rounded" />
+          Supported by Mintlify
+        </a>
+        <br />
         <span className="tag bg-sun text-neutral-900 border-transparent shadow-pop">Free &amp; open source · engineering practice</span>
         <h1 className="display mt-7 text-[2.9rem] leading-[0.95] sm:text-7xl xl:text-[5.5rem]">
           Build it.<br />Break it.<br /><span className="text-surface-tint">Debug it.</span>
