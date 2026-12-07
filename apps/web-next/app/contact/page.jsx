@@ -6,7 +6,7 @@ import Footer from "@/components/layout/Footer";
 import { Mail, HelpCircle, Bug, GitBranch, Shield, Github, Linkedin, Sparkles } from "lucide-react";
 
 
-import { PixelScene } from "@/components/pixel";
+import { PixelScene } from "@/components/pixel/scenes";
 const Contact = () => {
   const contactCategories = [
     {
@@ -54,7 +54,7 @@ const Contact = () => {
             </p>
           </div>
         <div className="relative z-10 mx-auto mt-10 max-w-5xl sm:mt-14">
-          <div className="frame"><PixelScene kind="project" h={90} /></div>
+          <div className="frame"><PixelScene kind="contact" /></div>
         </div>
       </section>
 

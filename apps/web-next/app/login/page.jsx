@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/useAuthStore";
 import { API_URL } from "@/lib/api/client";
 import { toast } from "sonner";
-import { Logo, PixelScene } from "@/components/pixel";
+import { Logo } from "@/components/pixel";
+import { PixelScene } from "@/components/pixel/scenes";
 import {
   AlertTriangle,
   RefreshCw,
@@ -458,7 +459,7 @@ export default function LoginPage() {
               <div className="lg:col-span-7 relative flex flex-col justify-between overflow-hidden frame p-6 sm:p-8 lg:p-10 min-h-[580px]">
                 {/* Visual Backdrop */}
                 <div className="absolute inset-0 pointer-events-none overflow-hidden">
-                  <PixelScene kind="home" h={150} cover />
+                  <PixelScene kind="login" cover />
                 </div>
 
                 {/* Top Badge */}

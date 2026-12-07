@@ -12,7 +12,7 @@ import { RotateCcw, Play, Keyboard, Languages, Timer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { motion, AnimatePresence } from "framer-motion";
 
-import { PixelScene } from "@/components/pixel";
+import { PixelScene } from "@/components/pixel/scenes";
 const Typing = () => {
     const [timeLeft, setTimeLeft] = useState(30);
     const [currentText, setCurrentText] = useState('');
@@ -75,7 +75,7 @@ const Typing = () => {
           </motion.p>
         </div>
         <div className="relative z-10 mx-auto mt-10 max-w-5xl sm:mt-14">
-          <div className="frame"><PixelScene kind="study" h={90} /></div>
+          <div className="frame"><PixelScene kind="typing" /></div>
         </div>
       </section>
 

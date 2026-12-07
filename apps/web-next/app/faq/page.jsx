@@ -9,7 +9,7 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
-import { PixelScene } from "@/components/pixel";
+import { PixelScene } from "@/components/pixel/scenes";
 import { faqs } from "./faqs";
 const FAQ = () => {
     return (<div className="min-h-screen bg-mn-background text-on-background selection:bg-surface-tint/30">
@@ -34,7 +34,7 @@ const FAQ = () => {
           </motion.p>
         </div>
         <div className="relative z-10 mx-auto mt-10 max-w-5xl sm:mt-14">
-          <div className="frame"><PixelScene kind="project" h={90} /></div>
+          <div className="frame"><PixelScene kind="faq" /></div>
         </div>
       </section>
 

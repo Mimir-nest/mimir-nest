@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { chapters, topics } from "./data/topics";
 
-import { PixelScene } from "@/components/pixel";
+import { PixelScene } from "@/components/pixel/scenes";
 
 // ── Inline content block renderer ────────────────────────────────────────────
 const InlineText = ({ text }) => {
@@ -680,7 +680,7 @@ export default function SystemDesignGuidePage() {
           </div>
         </div>
         <div className="relative z-10 mx-auto mt-10 max-w-5xl sm:mt-14">
-          <div className="frame"><PixelScene kind="learn" h={90} /></div>
+          <div className="frame"><PixelScene kind="guide" /></div>
         </div>
       </section>
 

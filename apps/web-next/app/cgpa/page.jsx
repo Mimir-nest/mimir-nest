@@ -14,7 +14,7 @@ import { ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line, CartesianGri
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
 import { motion } from "framer-motion";
 
-import { PixelScene } from "@/components/pixel";
+import { PixelScene } from "@/components/pixel/scenes";
 // Company data with tier categorization
 const companyTiers = {
     'S+': { minCGPA: 8.0, companies: [], ctc: '₹30+ LPA', color: '#087BCB' },
@@ -362,7 +362,7 @@ const CGPA = () => {
           </motion.p>
         </div>
         <div className="relative z-10 mx-auto mt-10 max-w-5xl sm:mt-14">
-          <div className="frame"><PixelScene kind="study" h={90} /></div>
+          <div className="frame"><PixelScene kind="cgpa" /></div>
         </div>
       </section>
 

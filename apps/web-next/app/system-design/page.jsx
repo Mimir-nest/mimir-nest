@@ -33,7 +33,7 @@ import { sections, questions } from "./data/questions";
 import { redirect } from "next/navigation";
 
 
-import { PixelScene } from "@/components/pixel";
+import { PixelScene } from "@/components/pixel/scenes";
 // Grouping of 24 canonical topics for left sidebar navigation
 const topicGroups = [
   {
@@ -520,7 +520,7 @@ export default function SystemDesignPage() {
           </div>
         </div>
         <div className="relative z-10 mx-auto mt-10 max-w-5xl sm:mt-14">
-          <div className="frame"><PixelScene kind="prepare" h={90} /></div>
+          <div className="frame"><PixelScene kind="systemDesign" /></div>
         </div>
       </section>
 

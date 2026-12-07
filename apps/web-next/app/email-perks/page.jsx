@@ -11,7 +11,7 @@ import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import { contentApi } from "@/services/contentApi";
 
-import { PixelScene } from "@/components/pixel";
+import { PixelScene } from "@/components/pixel/scenes";
 const categories = [
     { id: "all", label: "All Benefits", icon: Sparkles },
     { id: "developers", label: "Developers", icon: Code },
@@ -134,7 +134,7 @@ const EmailPerks = () => {
           </motion.div>
         </div>
         <div className="relative z-10 mx-auto mt-10 max-w-5xl sm:mt-14">
-          <div className="frame"><PixelScene kind="resources" h={90} /></div>
+          <div className="frame"><PixelScene kind="perks" /></div>
         </div>
       </section>
 

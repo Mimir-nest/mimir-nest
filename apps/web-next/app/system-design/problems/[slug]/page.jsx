@@ -32,7 +32,7 @@ import {
 import { getProblemBySlug, systemDesignProblems } from "../../data/problems";
 import CompanyLogo from "@/components/common/CompanyLogo";
 
-import { PixelStrip } from "@/components/pixel"; // was PixelScene, which left <PixelStrip /> undefined and crashed the page
+import { PixelScene } from "@/components/pixel/scenes";
 const difficultyColors = {
   Easy: {
     bg: "bg-emerald-500/10",
@@ -311,7 +311,7 @@ export default function ProblemDetailPage() {
           </div>
         </div>
         <div className="relative z-10 mx-auto mt-10 max-w-5xl sm:mt-14">
-          <div className="frame"><PixelStrip /></div>
+          <div className="frame"><PixelScene kind={problem.slug} /></div>
         </div>
       </section>
 

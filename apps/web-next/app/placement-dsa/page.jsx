@@ -16,7 +16,7 @@ import FeaturesSection from '@/components/placement-dsa/FeaturesSection';
 import CompanyGrid from '@/components/placement-dsa/CompanyGrid';
 import CompanyLogo from '@/components/placement-dsa/CompanyLogo';
 import { useCSVQuestions } from '@/hooks/use-csv-questions';
-import { PixelScene } from "@/components/pixel";
+import { PixelScene } from "@/components/pixel/scenes";
 const PlacementDSA = () => {
     const [selectedCompany, setSelectedCompany] = useState('');
     const [searchTerm, setSearchTerm] = useState('');
@@ -250,7 +250,7 @@ const PlacementDSA = () => {
           </motion.div>
         </div>
         <div className="relative z-10 mx-auto mt-10 max-w-5xl sm:mt-14">
-          <div className="frame"><PixelScene kind="prepare" h={90} /></div>
+          <div className="frame"><PixelScene kind="dsa" /></div>
         </div>
       </section>
 

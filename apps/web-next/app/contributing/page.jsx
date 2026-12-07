@@ -18,7 +18,7 @@ import {
 import { motion } from "framer-motion";
 
 
-import { PixelScene } from "@/components/pixel";
+import { PixelScene } from "@/components/pixel/scenes";
 const Contributing = () => {
   const waysToContribute = [
     {
@@ -71,7 +71,7 @@ const Contributing = () => {
           </motion.p>
         </div>
         <div className="relative z-10 mx-auto mt-10 max-w-5xl sm:mt-14">
-          <div className="frame"><PixelScene kind="project" h={90} /></div>
+          <div className="frame"><PixelScene kind="contributing" /></div>
         </div>
       </section>
 

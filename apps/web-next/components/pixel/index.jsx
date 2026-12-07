@@ -58,12 +58,6 @@ export const SPRITES = {
   sun: ["....yyyy....", "..yyyyyyyy..", ".yyyyyyyyyy.", ".yyAAAAAAyy.", "yyAAAAAAAAyy", "yyAAAAAAAAyy", "yyAAAAAAAAyy", "yyAAAAAAAAyy", ".yyAAAAAAyy.", ".yyyyyyyyyy.", "..yyyyyyyy..", "....yyyy...."],
 };
 
-function Building({ x, w, h, base, body, roof }) {
-  const y = base - h, win = [];
-  for (let wy = y + 3; wy < base - 5; wy += 4) for (let wx = x + 2; wx < x + w - 2; wx += 4) win.push(<rect key={`${wx}-${wy}`} x={wx} y={wy} width={2} height={2} fill={(wx + wy) % 3 ? "#FFFFFF" : "#FFE45C"} />);
-  return <g><rect x={x - 1} y={y - 2} width={w + 2} height={2} fill={roof} /><rect x={x} y={y} width={w} height={h} fill={body} /><rect x={x + w - 2} y={y} width={2} height={h} fill="#000000" opacity={0.1} />{win}</g>;
-}
-
 /** a stepped hill: columns `step` wide whose tops follow smoothed noise */
 function Ridge({ w, base, amp, step = 4, color, seed, bottom }) {
   const r = rng(seed), pts = Array.from({ length: Math.ceil(w / step) + 3 }, () => r()), cols = [];
@@ -82,24 +76,12 @@ function Flowers({ w, y0, y1, n, seed }) {
   })}</g>;
 }
 
-const SKYLINES = {
-  blue: ["#BFE9FF", "#8DD4FA", "#18A8F5"], violet: ["#DCD0FF", "#C2B0FD", "#A78BFA"],
-  green: ["#D9F5BC", "#B5EC85", "#8BE34A"], amber: ["#FFEBB0", "#FFD34E", "#FF794A"],
-};
-
-/** sky, clouds, sun, a pixel city, hills and a flowered field; props stand on the field */
-function Landscape({ w, h, ground, seed, tint = "blue", city = true }) {
-  const r = rng(seed + 3), tones = SKYLINES[tint], blds = [];
-  if (city) for (let x = 2, i = 0; x < w - 10; i++) {
-    const bw = 10 + Math.round(r() * 10), bh = 14 + Math.round(r() * 26);
-    blds.push(<Building key={x} x={x} w={bw} h={bh} base={ground - 6} body={tones[i % 2]} roof={tones[2]} />);
-    x += bw + 3 + Math.round(r() * 8);
-  }
+/** sky, clouds, sun, hills and a flowered field */
+function Landscape({ w, h, ground, seed }) {
   return (
     <>
       <rect width={w} height={h} fill="#00C7E8" /><rect y={ground * 0.55} width={w} height={h} fill="#18A8F5" opacity={0.3} />
       <Sprite x={18 + (seed % 5) * 8} y={10} rows={SPRITES.cloud} /><Sprite x={w * 0.45} y={6} rows={SPRITES.cloud} /><Sprite x={w - 44} y={8} rows={SPRITES.sun} />
-      {city && <g opacity={0.9}>{blds}</g>}
       <Ridge w={w} base={ground - 2} amp={8} color="#3FAE4A" seed={seed} bottom={h} />
       <rect y={ground} width={w} height={h - ground} fill="#C6F27A" />
       <Flowers w={w} y0={ground + 4} y1={h - 2} n={Math.round(w / 6)} seed={seed + 1} />
@@ -112,50 +94,11 @@ export function Scene({ w, h, label, children, className = "", cover = false }) 
   return <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio={cover ? "xMidYMax slice" : undefined} className={`pixel-art block w-full ${cover ? "h-full" : "h-auto"} ${className}`} shapeRendering="crispEdges" role="img" aria-label={label}>{children}</svg>;
 }
 
-/** stands a sprite on the ground line */
-const Prop = ({ name, x, ground, s = 2, pal, lift = 0 }) => <Sprite x={x} y={ground - SPRITES[name].length * s - lift} rows={SPRITES[name]} s={s} pal={pal} />;
-
-/** the brand mark: the owl in its nest on a stack of books */
-function OwlNest({ x, ground, s = 2 }) {
-  const booksH = SPRITES.books.length * s, nestH = SPRITES.nest.length * s;
-  return (
-    <g>
-      <Prop name="books" x={x} ground={ground} s={s} />
-      <Prop name="owl" x={x + 2 * s} ground={ground} s={s} lift={booksH + nestH - 3 * s} />
-      <Prop name="nest" x={x - s} ground={ground} s={s} lift={booksH - s} />
-    </g>
-  );
-}
-
-/** per-section scenes: [prop, x] pairs on a 320×120 field; the owl is always there */
-const KINDS = {
-  home: { tint: "blue", label: "A pixel-art city at midday: the MimirNest owl sits in its nest on a stack of books, between a laptop, a trophy, a map and a flag", props: [["laptop", 40], ["trophy", 120], ["map", 218], ["flag", 278]] },
-  study: { tint: "green", label: "A pixel-art field with the MimirNest owl, a clock, a calculator and a keyboard", props: [["clock", 36], ["calc", 86], ["keyboard", 214], ["star", 284]] },
-  prepare: { tint: "blue", label: "A pixel-art city with the MimirNest owl, a laptop of code, a server rack and a trophy", props: [["server", 30], ["laptop", 70], ["trophy", 212], ["flag", 272]] },
-  build: { tint: "amber", label: "A pixel-art building site with the MimirNest owl, stacked blocks and a route map", props: [["blocks", 30], ["map", 82], ["laptop", 204], ["flag", 276]] },
-  learn: { tint: "violet", label: "A pixel-art campus with the MimirNest owl, a graduation cap and books", props: [["cap", 36], ["doc", 90], ["books", 210], ["star", 278]] },
-  resources: { tint: "amber", label: "A pixel-art street with the MimirNest owl, an envelope, a gift and coins", props: [["envelope", 34], ["gift", 88], ["coin", 214], ["coin", 236], ["coin", 258]] },
-  project: { tint: "violet", label: "A pixel-art city with the MimirNest owl, a shield, a document and a chat bubble", props: [["shield", 36], ["doc", 84], ["chat", 212], ["flag", 276]] },
-  arena: { tint: "blue", label: "A pixel-art city with the MimirNest owl, a laptop and a bug to squash", props: [["bug", 40], ["laptop", 76], ["server", 214], ["bug", 268]] },
-  interview: { tint: "violet", label: "A pixel-art city with the MimirNest owl, a laptop and chat bubbles", props: [["chat", 34], ["laptop", 74], ["chat", 214], ["trophy", 270]] },
-};
-
-export function PixelScene({ kind = "home", h = 120, className = "", cover = false }) {
-  const k = KINDS[kind] ?? KINDS.home, w = 320, ground = h - 22;
-  return (
-    <Scene w={w} h={h} label={k.label} className={className} cover={cover}>
-      <Landscape w={w} h={h} ground={ground} seed={kind.length * 7} tint={k.tint} />
-      {k.props.map(([name, x], i) => <Prop key={i} name={name} x={x} ground={ground + 2} />)}
-      <OwlNest x={146} ground={ground + 2} />
-    </Scene>
-  );
-}
-
 /** a thin landscape used as a section divider */
-export function PixelStrip({ seed = 5, tint = "blue" }) {
+export function PixelStrip({ seed = 5 }) {
   return (
     <Scene w={320} h={40} label="A thin pixel-art landscape: sky, a cloud, a small city and a lime field">
-      <Landscape w={320} h={40} ground={32} seed={seed} tint={tint} city={false} />
+      <Landscape w={320} h={40} ground={32} seed={seed} />
     </Scene>
   );
 }

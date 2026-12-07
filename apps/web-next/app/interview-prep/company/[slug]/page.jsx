@@ -29,7 +29,7 @@ import CompanyLogo from "@/components/common/CompanyLogo";
 import { findCompanyBySlug, difficultyMeta } from "@/lib/interviewPrepUtils";
 
 
-import { PixelScene } from "@/components/pixel";
+import { PixelScene } from "@/components/pixel/scenes";
 export default function CompanyInterviewPage() {
   const params = useParams();
   const router = useRouter();
@@ -364,7 +364,7 @@ export default function CompanyInterviewPage() {
           )}
         </div>
         <div className="relative z-10 mx-auto mt-10 max-w-5xl sm:mt-14">
-          <div className="frame"><PixelScene kind="interview" h={90} /></div>
+          <div className="frame"><PixelScene kind="company" /></div>
         </div>
       </section>
 

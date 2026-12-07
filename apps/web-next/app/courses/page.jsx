@@ -9,7 +9,7 @@ import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogClose } from "
 import { motion, AnimatePresence } from "framer-motion";
 import { contentApi } from "@/services/contentApi";
 
-import { PixelScene } from "@/components/pixel";
+import { PixelScene } from "@/components/pixel/scenes";
 const categories = [
     { id: "all", label: "All Curriculums", iconKey: "sparkles" },
     { id: "web-dev", label: "Web Development", iconKey: "globe" },
@@ -151,7 +151,7 @@ const Courses = () => {
           </motion.div>
         </div>
         <div className="relative z-10 mx-auto mt-10 max-w-5xl sm:mt-14">
-          <div className="frame"><PixelScene kind="learn" h={90} /></div>
+          <div className="frame"><PixelScene kind="courses" /></div>
         </div>
       </section>
 

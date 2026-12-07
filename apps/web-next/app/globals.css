@@ -220,6 +220,8 @@
 @keyframes px-blink { 0%, 70% { opacity: 1; } 71%, 100% { opacity: .15; } }
 @keyframes px-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1px); } }
 @keyframes px-bar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes px-move { to { transform: translate(var(--dx), var(--dy)); } }
+.px-move { animation: px-move 3s steps(24) infinite; }
 .px-drift { animation: px-drift 48s linear infinite; }
 .px-drift-slow { animation: px-drift 80s linear infinite; }
 .px-walk-r { animation: px-walk-r 26s steps(130) infinite; }
@@ -256,7 +258,7 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee-left,
   .animate-marquee-right,
-  .nudge, .px-drift, .px-drift-slow, .px-walk-r, .px-walk-l, .px-f2, .px-blink, .px-bob, .px-bar {
+  .nudge, .px-drift, .px-drift-slow, .px-walk-r, .px-walk-l, .px-f2, .px-blink, .px-bob, .px-bar, .px-move {
     animation: none !important;
   }
   .px-f1 { animation: none !important; opacity: 1; }

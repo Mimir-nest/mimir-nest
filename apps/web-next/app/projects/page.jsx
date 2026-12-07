@@ -8,7 +8,7 @@ import Footer from "@/components/layout/Footer";
 import { motion } from "framer-motion";
 import { contentApi } from "@/services/contentApi";
 
-import { PixelScene } from "@/components/pixel";
+import { PixelScene } from "@/components/pixel/scenes";
 const categories = [
     { id: "all", label: "All Projects" },
     { id: "ai", label: "AI/ML & Data" },
@@ -77,7 +77,7 @@ const Projects = () => {
           </div>
         </div>
         <div className="relative z-10 mx-auto mt-10 max-w-5xl sm:mt-14">
-          <div className="frame"><PixelScene kind="build" h={90} /></div>
+          <div className="frame"><PixelScene kind="projects" /></div>
         </div>
       </section>
 
