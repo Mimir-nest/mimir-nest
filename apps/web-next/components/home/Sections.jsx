@@ -154,7 +154,7 @@ export function SystemDesign() {
               chapter-by-chapter guide and a 500+ question bank.
             </p>
             <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
-              <Link href="/system-design/problems" className="group inline-flex items-center gap-1.5 underline underline-offset-4">Design problems <Arrow /></Link>
+              <Link href="/system-design/problems" className="group inline-flex items-center gap-1.5 underline underline-offset-4">Architecture Lab <Arrow /></Link>
               <Link href="/system-design-guide" className="group inline-flex items-center gap-1.5 underline underline-offset-4">Guide <Arrow /></Link>
               <Link href="/system-design" className="group inline-flex items-center gap-1.5 underline underline-offset-4">Question bank <Arrow /></Link>
             </div>

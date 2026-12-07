@@ -11,7 +11,7 @@ import {
   Github,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { categories } from "@/lib/tools";
+import { categories, ALL_TOOLS } from "@/lib/tools";
 import { useAuthStore } from "@/store/useAuthStore";
 import AuthModal from "./AuthModal";
 import ThemeToggle from "./ThemeToggle";
@@ -26,6 +26,9 @@ const Navbar = () => {
   const [activeCategory, setActiveCategory] = useState(null);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
+  // longest match wins, so /system-design/problems does not also light up /system-design
+  const activeKey = ALL_TOOLS.filter((t) => pathname === t.path || pathname.startsWith(t.path + "/"))
+    .sort((a, b) => b.path.length - a.path.length)[0]?.category;
   const dropdownRef = useRef(null);
 
   const { user, isAuthenticated, logout, checkAuth, isAuthModalOpen, openAuthModal, closeAuthModal } = useAuthStore();
@@ -78,7 +81,7 @@ const Navbar = () => {
       ref={dropdownRef}
       suppressHydrationWarning
       className={cn(
-        "fixed top-0 left-0 right-0 z-50 transition-all duration-300 ease-in-out hidden lg:block",
+        "fixed top-0 left-0 right-0 z-50 transition-all duration-300 ease-in-out hidden xl:block",
         "bg-bg/95 backdrop-blur-sm border-b border-line",
         scrolled ? "py-2" : "py-2.5"
       )}
@@ -88,13 +91,13 @@ const Navbar = () => {
         <Link href="/" className="flex items-center gap-2.5 hover:opacity-80 transition-opacity">
           <Logo size={26} />
           <span className="kicker !text-fg">Mimir Nest</span>
-          <span className="hidden xl:inline-flex items-center gap-1 rounded-sm border border-line px-1.5 py-0.5 font-mono text-[10px] text-outline"><span aria-hidden className="px-blink size-1.5 bg-good" />open source</span>
+          <span className="hidden 2xl:inline-flex items-center gap-1 rounded-sm border border-line px-1.5 py-0.5 font-mono text-[10px] text-outline"><span aria-hidden className="px-blink size-1.5 bg-good" />open source</span>
         </Link>
 
         {/* Navigation Categories */}
         <div className="flex items-center gap-0.5">
           {categories.map((cat, idx) => {
-            const isCategoryActive = cat.items.some((item) => pathname === item.path || pathname.startsWith(item.path + "/"));
+            const isCategoryActive = cat.key === activeKey;
             if (cat.path) {
               return (
                 <div key={cat.key} className="relative py-2">
@@ -105,7 +108,7 @@ const Navbar = () => {
                       isCategoryActive ? "bg-panel2 text-fg" : ""
                     )}
                   >
-                    <span className="text-[10px] text-outline">0{idx + 1}</span>{cat.label}
+                    <span className="hidden 2xl:inline text-[10px] text-outline">0{idx + 1}</span>{cat.label}
                   </Link>
                   {isCategoryActive && <span aria-hidden className="absolute -bottom-1 left-1/2 size-1.5 -translate-x-1/2 bg-surface-tint" />}
                 </div>
@@ -127,7 +130,7 @@ const Navbar = () => {
                   aria-expanded={activeCategory === cat.key}
                   aria-haspopup="true"
                 >
-                  <span className="text-[10px] text-outline">0{idx + 1}</span>{cat.label}
+                  <span className="hidden 2xl:inline text-[10px] text-outline">0{idx + 1}</span>{cat.label}
                 </button>
                 {/* active section marker: one accent pixel under the label */}
                 {isCategoryActive && <span aria-hidden className="absolute -bottom-1 left-1/2 size-1.5 -translate-x-1/2 bg-surface-tint" />}
@@ -180,7 +183,7 @@ const Navbar = () => {
             title="MimirNest GitHub Repository"
           >
             <Github className="w-4 h-4" />
-            <span>GitHub</span>
+            <span className="sr-only 2xl:not-sr-only">GitHub</span>
           </a>
         </div>
 
@@ -265,7 +268,7 @@ const MobileNav = () => {
   }, [isOpen]);
 
   return (
-    <nav suppressHydrationWarning className="lg:hidden fixed top-0 w-full z-50 bg-bg/95 backdrop-blur-sm px-4 sm:px-6 h-16 flex justify-between items-center border-b border-line">
+    <nav suppressHydrationWarning className="xl:hidden fixed top-0 w-full z-50 bg-bg/95 backdrop-blur-sm px-4 sm:px-6 h-16 flex justify-between items-center border-b border-line">
       <Link href="/" className="flex items-center gap-2.5 hover:opacity-80 transition-opacity">
         <Logo size={26} />
         <span className="kicker !text-fg">Mimir Nest</span>

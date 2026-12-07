@@ -11,10 +11,17 @@ export const categories = [
     ],
   },
   {
+    key: "architecture-lab",
+    label: "Architecture Lab",
+    path: "/system-design/problems",
+    items: [
+      { name: "Architecture Lab", path: "/system-design/problems", pixel: "server", description: "Build on the canvas, pass requirement checks" },
+    ],
+  },
+  {
     key: "system-design",
     label: "System Design",
     items: [
-      { name: "Design Problems", path: "/system-design/problems", pixel: "server", description: "Build on the canvas, pass requirement checks" },
       { name: "System Design Guide", path: "/system-design-guide", pixel: "cap", description: "Chapter-by-chapter theory behind the canvas" },
       { name: "Question Bank", path: "/system-design", pixel: "doc", description: "500+ system design interview Q&A" },
     ],
