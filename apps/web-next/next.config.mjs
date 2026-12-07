@@ -92,12 +92,13 @@ const nextConfig = {
   },
   // Allow images from all origins for company logos
   images: {
+    // Only hosts the app actually loads images from; a wildcard turns /_next/image into an open proxy.
     remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "**",
-      },
-    ],
+      "unavatar.io",
+      "www.google.com",
+      "icons.duckduckgo.com",
+      "avatars.githubusercontent.com",
+    ].map((hostname) => ({ protocol: "https", hostname })),
   },
 };
 

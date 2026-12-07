@@ -14,8 +14,9 @@ export async function GET(request) {
     const role = searchParams.get("role") || undefined;
     const interview_stage = searchParams.get("interview_stage") || undefined;
     const q = searchParams.get("q") || undefined;
-    const limit = parseInt(searchParams.get("limit") || "50", 10);
-    const offset = parseInt(searchParams.get("offset") || "0", 10);
+    // NaN, negative or huge values would otherwise reach the query (a negative LIMIT means "no limit" in SQLite).
+    const limit = Math.min(Math.max(parseInt(searchParams.get("limit") || "50", 10) || 50, 1), 500);
+    const offset = Math.max(parseInt(searchParams.get("offset") || "0", 10) || 0, 0);
     const sort = searchParams.get("sort") || "question_id ASC";
 
     const result = questionsRepository.queryQuestions({

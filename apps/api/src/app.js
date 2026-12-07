@@ -7,6 +7,8 @@ import { contentRoutes } from "./routes/contentRoutes.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 export const createApp = () => {
     const app = express();
+    // One proxy hop (Render/Vercel); without it every client shares the proxy IP and the rate limit.
+    app.set("trust proxy", 1);
     app.use(cors({ origin: env.corsOrigins, credentials: true }));
     app.use(express.json());
     app.use(cookieParser());

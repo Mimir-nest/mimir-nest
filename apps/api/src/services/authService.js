@@ -10,6 +10,8 @@ import { sendVerificationEmail, assertEmailConfigured } from "./emailService.js"
 
 const SESSION_COOKIE = "mimir_session";
 const SESSION_DURATION_SECONDS = 7 * 24 * 60 * 60;
+// Compared against when the email is unknown so response time does not reveal which emails exist.
+const DUMMY_HASH = bcrypt.hashSync(randomBytes(16).toString("hex"), 12);
 const VERIFICATION_DURATION_MS = 24 * 60 * 60 * 1000;
 
 function hashVerificationToken(token) {
@@ -119,7 +121,8 @@ export const authService = {
       .where(sql`lower(${users.email}) = ${normalizedEmail}`)
       .limit(1);
 
-    if (!user?.password || !(await bcrypt.compare(password, user.password))) {
+    const passwordOk = await bcrypt.compare(password, user?.password ?? DUMMY_HASH);
+    if (!user?.password || !passwordOk) {
       throw new HttpError(401, "Invalid email or password", "INVALID_CREDENTIALS");
     }
     if (!user.isEmailVerified) {

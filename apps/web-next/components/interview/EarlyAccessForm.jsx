@@ -14,7 +14,6 @@ export default function EarlyAccessForm() {
   const [status, setStatus] = useState("idle"); // idle | loading | success | error
   const [errorMessage, setErrorMessage] = useState("");
   const inputRef = useRef(null);
-  const formRef = useRef(null);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -34,24 +33,12 @@ export default function EarlyAccessForm() {
         setStatus("success");
         toast.success("You're on the list! We'll notify you when early access cohorts open.");
       } else {
-        // Fallback: submit natively via iframe target
-        if (formRef.current) {
-          formRef.current.submit();
-        }
-        setStatus("success");
-        toast.success("You're on the list! We'll notify you when early access cohorts open.");
+        setStatus("error");
+        setErrorMessage(res.error || "Submission failed. Please try again.");
       }
-    } catch (err) {
-      // Native iframe submit fallback in case browser extensions blocked fetch
-      try {
-        if (formRef.current) {
-          formRef.current.submit();
-        }
-      } catch (_) {
-        // ignore fallback errors
-      }
-      setStatus("success");
-      toast.success("You're on the list! We'll notify you when early access cohorts open.");
+    } catch {
+      setStatus("error");
+      setErrorMessage("Something went wrong. Please try again.");
     }
   };
 
@@ -71,14 +58,6 @@ export default function EarlyAccessForm() {
 
   return (
     <div id="early-access" className="py-14 sm:py-20 md:py-28 px-4 sm:px-6 md:px-12 lg:px-16 bg-mn-background max-w-full">
-      {/* Hidden iframe to guarantee form submission even with adblockers or restrictive CORS */}
-      <iframe
-        name="web3forms_hidden_iframe"
-        id="web3forms_hidden_iframe"
-        style={{ display: "none" }}
-        title="Web3Forms Submission"
-      />
-
       <div className="max-w-4xl mx-auto space-y-12 sm:space-y-16">
         {/* Main Early Access Card */}
         <div className="rounded-3xl bg-surface-container border-2 border-surface-tint/30 p-5 sm:p-10 md:p-14 relative overflow-hidden shadow-pop">
@@ -118,30 +97,9 @@ export default function EarlyAccessForm() {
               </div>
             ) : (
               <form
-                ref={formRef}
-                action="https://api.web3forms.com/submit"
-                method="POST"
-                target="web3forms_hidden_iframe"
                 onSubmit={handleSubmit}
                 className="space-y-3.5 max-w-lg mx-auto text-left"
               >
-                {/* Web3Forms required hidden access key */}
-                <input
-                  type="hidden"
-                  name="access_key"
-                  value="6c49d875-0cc9-4761-95ce-8cfc5ec1b4d1"
-                />
-                <input
-                  type="hidden"
-                  name="subject"
-                  value={`New Mimir Interview Early Access Application: ${formData.email}`}
-                />
-                <input
-                  type="hidden"
-                  name="message"
-                  value={`Mimir Interview Early Access Application\nName: ${formData.name || "N/A"}\nEmail: ${formData.email}\nGitHub: ${formData.github || "N/A"}`}
-                />
-
                 {/* Email (Required) */}
                 <div className="space-y-1">
                   <label className="text-xs font-mono text-muted-foreground block">
