@@ -11,7 +11,9 @@ export default tseslint.config(
       "**/node_modules/**",
       "**/*.tsbuildinfo",
       "**/.next/**",
+      "**/.next-dev/**",
       "**/next-env.d.ts",
+      "apps/web-next/public/breakscale/**", // vendored simulator build output
     ],
   },
   {
