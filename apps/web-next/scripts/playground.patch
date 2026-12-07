@@ -3157,7 +3157,7 @@ literal 0
 HcmV?d00001
 
 diff --git a/src/App.tsx b/src/App.tsx
-index b5cedd7..dc39910 100644
+index b5cedd7..8cc238c 100644
 --- a/src/App.tsx
 +++ b/src/App.tsx
 @@ -203,6 +203,9 @@ import { revealTarget } from './revealTarget';
@@ -3179,10 +3179,33 @@ index b5cedd7..dc39910 100644
  
  /**
   * Fixed step for the `?warmup=` boot advances. One simulated frame, so the
-@@ -2500,6 +2503,27 @@ export default function App() {
+@@ -1197,7 +1200,10 @@ export default function App() {
+ 
+   /* ---------------- panel layout ---------------- */
+ 
+-  const [layout, setLayout] = useState<LayoutPrefs>(loadLayout);
++  // A question opens on its text, not on the component list.
++  const [layout, setLayout] = useState<LayoutPrefs>(() =>
++    mimirProblem ? { ...loadLayout(), library: false } : loadLayout(),
++  );
+ 
+   const phone = useSyncExternalStore(subscribePhone, isPhone, isPhoneServer);
+   const coarse = useCoarsePointer();
+@@ -1290,7 +1296,8 @@ export default function App() {
+   }, [phone]);
+ 
+   useEffect(() => {
+-    saveLayout(layout);
++    // On a question the list is opened per visit; keep the free canvas's own setting.
++    saveLayout(mimirProblem ? { ...layout, library: loadLayout().library } : layout);
+   }, [layout]);
+ 
+   /**
+@@ -2500,6 +2507,28 @@ export default function App() {
      [applyTopology, history],
    );
  
++  const [mimirActions, setMimirActions] = useState<HTMLElement | null>(null);
 +  /** The question checklist's "+ Add": a part that remembers which Mimir type it is. */
 +  const handleMimirAdd = useCallback(
 +    (type: string) => {
@@ -3207,7 +3230,7 @@ index b5cedd7..dc39910 100644
    /** A part dragged from the components rail onto the canvas. */
    const handleDropNode = useCallback(
      (kind: NodeKind, x: number, y: number) => {
-@@ -3163,7 +3187,7 @@ export default function App() {
+@@ -3163,7 +3192,7 @@ export default function App() {
      } catch {
        toastSeq.current += 1;
        setToast({
@@ -3216,7 +3239,7 @@ index b5cedd7..dc39910 100644
          id: toastSeq.current,
        });
        return;
-@@ -3835,9 +3859,9 @@ export default function App() {
+@@ -3835,9 +3864,9 @@ export default function App() {
       shown. The tour is still one press away, and it is what a visitor who
       has already said no thanks sees. */
    const startShown =
@@ -3228,7 +3251,22 @@ index b5cedd7..dc39910 100644
    /* The task card takes the tour's corner, so it waits for the tour, and
       for the panels that take the same column. */
    const taskShown =
-@@ -5222,8 +5246,14 @@ export default function App() {
+@@ -5199,7 +5228,13 @@ export default function App() {
+   );
+ 
+   return (
+-    <div className={presenting ? 'app is-presenting' : 'app'}>
++    <div
++      className={
++        (presenting ? 'app is-presenting' : 'app') +
++        (mimirProblem && !challenge && !presenting && !learnShown ? ' has-dock' : '')
++      }
++      style={{ '--dock-top': `${barBottom ?? 57}px` } as CSSProperties}
++    >
+       {/* The first stop for Tab, shown only when it has focus. Without it
+           the diagram was behind the bar and every row of the rail. */}
+       <a
+@@ -5222,8 +5257,22 @@ export default function App() {
              voice. Two words, sentence case, no abbreviation — a student
              opening this should be able to say what it is out loud. */}
            <div className="app-brand">
@@ -3237,22 +3275,46 @@ index b5cedd7..dc39910 100644
 +            <h1 className="app-title">
 +              <a href="/" title="Mimir Nest home" className="mimir-brand">
 +                <img src="/logo/logo.png" alt="" width="24" height="24" />
-+                Break it
++                {mimirProblem ? <span className="sr-only">{mimirProblem.title}</span> : 'Break it'}
 +              </a>
 +            </h1>
-+            <a href="/playground" className="mimir-btn">Questions</a>
++            {mimirProblem ? (
++              <nav className="mimir-crumbs" aria-label="Breadcrumb">
++                <a href="/system-design/problems">Problems</a>
++                <span aria-hidden="true">›</span>
++                <b>{mimirProblem.title}</b>
++              </nav>
++            ) : (
++              <a href="/playground" className="mimir-btn">Questions</a>
++            )}
 +            <p className="app-tagline">Mimir Nest system design playground</p>
            </div>
  
            {/*
-@@ -5622,6 +5652,7 @@ export default function App() {
-               spotlightKey={shownFinding?.atMs ?? null}
-             />
-             <RouteAlert routes={routes} nodeNames={nodeNames} />
-+            {!challenge && !presenting && !learnShown ? <MimirPanel topology={topology} onAdd={handleMimirAdd} /> : null}
-             {presenting ? (
-               <PresentBar
-                 part={presentPart}
+@@ -5403,6 +5452,7 @@ export default function App() {
+           {/* Labelled, and in the bar rather than three levels down inside
+               Settings. Sending a design to someone is a thing people want
+               to do often, and a feature nobody can find has not shipped. */}
++          {mimirProblem && !challenge ? <span className="mimir-actions" ref={setMimirActions} /> : null}
+           {/* Hidden inside a brief, which owns its faults and its check. */}
+           {challenge ? null : (
+             <button
+@@ -5502,6 +5552,15 @@ export default function App() {
+         toggle time, while a closing panel is still sliding out, so the
+         chrome and the panel move on the same clock.
+       */}
++      {!challenge && !presenting && !learnShown ? (
++        <MimirPanel
++          topology={topology}
++          onAdd={handleMimirAdd}
++          partsOpen={libraryOpen}
++          onToggleParts={toggleLibrary}
++          actions={mimirActions}
++        />
++      ) : null}
+       <div
+         className={
+           'app-body' +
 diff --git a/src/backup.ts b/src/backup.ts
 index b66f349..2eca852 100644
 --- a/src/backup.ts
@@ -3407,11 +3469,13 @@ index b04e4e2..7eb581e 100644
  );
 diff --git a/src/mimir/MimirPanel.tsx b/src/mimir/MimirPanel.tsx
 new file mode 100644
-index 0000000..933d1dd
+index 0000000..ce8cb17
 --- /dev/null
 +++ b/src/mimir/MimirPanel.tsx
-@@ -0,0 +1,174 @@
+@@ -0,0 +1,235 @@
 +import { useState } from 'react';
++import { createPortal } from 'react-dom';
++import { BookOpen, FileText, FlaskConical, Lightbulb, ListChecks, Shapes } from 'lucide-react';
 +import type { Topology } from '../sim/types';
 +import { PARAM, picking, problem, sessionKey, solution } from './boot';
 +import { PROBLEMS, grade, partFor } from './mimir';
@@ -3422,7 +3486,14 @@ index 0000000..933d1dd
 +
 +const open = (query: string) => window.location.assign(`/playground${query}`);
 +
-+const TABS = ['Question', 'Checklist', 'Result'] as const;
++const VIEWS = {
++  question: { label: 'Question', icon: FileText },
++  parts: { label: 'Parts', icon: Shapes },
++  checklist: { label: 'Checklist', icon: ListChecks },
++  results: { label: 'Results', icon: FlaskConical },
++  solution: { label: 'Solution', icon: Lightbulb },
++} as const;
++type View = keyof typeof VIEWS;
 +
 +function reset() {
 +  if (!window.confirm('Replace your design with the starting one?')) return;
@@ -3434,52 +3505,94 @@ index 0000000..933d1dd
 +  window.location.reload();
 +}
 +
-+export function MimirPanel({ topology, onAdd }: { topology: Topology; onAdd: (type: string) => void }) {
-+  const [expanded, setExpanded] = useState(() => problem !== null && window.innerWidth > 1100);
++interface Props {
++  topology: Topology;
++  onAdd: (type: string) => void;
++  /** The component list shares this side of the screen: one panel at a time. */
++  partsOpen: boolean;
++  onToggleParts: () => void;
++  /** Where the top bar wants the main action. */
++  actions: HTMLElement | null;
++}
++
++export function MimirPanel({ topology, onAdd, partsOpen, onToggleParts, actions }: Props) {
++  const [view, setView] = useState<Exclude<View, 'parts'> | null>(() =>
++    solution ? 'solution' : window.innerWidth > 1100 ? 'question' : null,
++  );
++  const [revealed, setRevealed] = useState(solution);
 +  const [listing, setListing] = useState(picking);
-+  const [tab, setTab] = useState<(typeof TABS)[number]>('Question');
 +  const [result, setResult] = useState<{ of: Topology; runs: ReturnType<typeof loadTest>[] } | null>(null);
 +
-+  const graded = problem ? grade(problem, topology) : null;
-+  const passed = graded?.results.filter((r) => r.passed).length ?? 0;
-+  const next = problem && PROBLEMS[(PROBLEMS.indexOf(problem) + 1) % PROBLEMS.length]!;
-+  const complete = graded?.allPassed && result?.runs[0]?.passed;
++  if (!problem) return listing ? <Picker onClose={() => setListing(false)} /> : null;
++
++  const graded = grade(problem, topology);
++  const passed = graded.results.filter((r) => r.passed).length;
++  const next = PROBLEMS[(PROBLEMS.indexOf(problem) + 1) % PROBLEMS.length]!;
++  const complete = graded.allPassed && result?.runs[0]?.passed;
++  const shown = partsOpen ? null : view;
++  const reference = problem.referenceWorkflow;
++  const nameOf = (id: string) => {
++    const node = reference?.nodes.find((n) => n.id === id);
++    return node?.label ?? node?.type ?? id;
++  };
 +
 +  function test() {
-+    if (!problem) return;
 +    const runs = [loadTest(topology, 1), loadTest(topology, 5)];
 +    setResult({ of: topology, runs });
-+    setTab('Result');
-+    if (graded?.allPassed && runs[0]!.passed && !solution) markSolved(problem.slug);
++    if (partsOpen) onToggleParts();
++    setView('results');
++    if (graded.allPassed && runs[0]!.passed && !solution) markSolved(problem!.slug);
++  }
++
++  function select(id: View) {
++    if (id === 'parts') return onToggleParts();
++    if (partsOpen) {
++      onToggleParts();
++      setView(id);
++    } else setView(view === id ? null : id);
 +  }
 +
 +  return (
-+    <>
-+      {listing ? <Picker onClose={() => setListing(false)} /> : null}
-+      {problem && !expanded ? (
-+        <button className="mimir-btn mimir-chip" aria-expanded="false" onClick={() => setExpanded(true)}>
-+          {problem.title} {solution ? '' : `${passed}/${graded!.results.length}`}
-+        </button>
-+      ) : null}
-+      {problem && graded && expanded ? (
-+        <section className="mimir" aria-label="Question">
++    <aside className="mimir-dock" data-chrome="">
++      {actions
++        ? createPortal(
++            solution ? (
++              <button className="mimir-btn is-primary" onClick={() => open(`?${PARAM}=${problem!.slug}`)}>Back to my design</button>
++            ) : (
++              <button className="mimir-btn is-primary" onClick={test}>Test my design</button>
++            ),
++            actions,
++          )
++        : null}
++
++      <nav className="mimir-rail" aria-label="Panels">
++        {(Object.keys(VIEWS) as View[]).map((id) => {
++          const { label, icon: Icon } = VIEWS[id];
++          return (
++            <button key={id} data-view={id} aria-pressed={id === 'parts' ? partsOpen : shown === id} onClick={() => select(id)}>
++              <Icon size={20} aria-hidden />
++              <span>{label}</span>
++              {id === 'checklist' && !solution ? <small>{passed}/{graded.results.length}</small> : null}
++            </button>
++          );
++        })}
++      </nav>
++
++      {shown ? (
++        <section className="mimir" aria-label={VIEWS[shown].label}>
 +          <header>
-+            <span className={`mimir-level is-${problem.difficulty.toLowerCase()}`}>{problem.difficulty}</span>
-+            <span className="mimir-eyebrow">{problem.company}</span>
-+            <button className="mimir-btn is-small mimir-hide" aria-expanded="true" onClick={() => setExpanded(false)}>Hide</button>
-+            <h2>{problem.title}</h2>
-+            <nav aria-label="Question steps">
-+              {TABS.map((t) => (
-+                <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>
-+                  {t === 'Checklist' && !solution ? `Checklist ${passed}/${graded.results.length}` : t}
-+                </button>
-+              ))}
-+            </nav>
++            <span>{VIEWS[shown].label}</span>
++            <button className="mimir-btn is-small" onClick={() => setView(null)}>Hide</button>
 +          </header>
 +
 +          <div className="mimir-body">
-+            {tab === 'Question' ? (
++            {shown === 'question' ? (
 +              <>
++                <p className="mimir-eyebrow">
++                  <span className={`mimir-level is-${problem.difficulty.toLowerCase()}`}>{problem.difficulty}</span>
++                  {problem.company}
++                </p>
++                <h2>{problem.title}</h2>
 +                <p>{problem.description}</p>
 +                <dl>
 +                  <dt>Scale</dt><dd>{problem.scale}</dd>
@@ -3490,21 +3603,10 @@ index 0000000..933d1dd
 +                <ul>{problem.requirements.map((r) => <li key={r}>{r}</li>)}</ul>
 +                <h3>Constraints</h3>
 +                <ul>{problem.constraints.map((r) => <li key={r}>{r}</li>)}</ul>
-+                {solution ? (
-+                  <>
-+                    <h3>Reference solution</h3>
-+                    <p>{problem.referenceWorkflow?.explanation}</p>
-+                    <ul>
-+                      {problem.referenceWorkflow?.nodes.map((n) => (
-+                        <li key={n.id}><b>{n.label ?? n.type}</b>: {n.rationale}</li>
-+                      ))}
-+                    </ul>
-+                  </>
-+                ) : null}
 +              </>
 +            ) : null}
 +
-+            {tab === 'Checklist' ? (
++            {shown === 'checklist' ? (
 +              <ul className="mimir-checks">
 +                {graded.results.map((r) => {
 +                  const part = !r.passed && r.id.startsWith('req-') ? partFor(r.id.slice(4)) : null;
@@ -3513,7 +3615,7 @@ index 0000000..933d1dd
 +                      <span aria-label={r.passed ? 'Passed' : 'Not yet'}>{r.passed ? '✓' : '○'}</span>
 +                      <span>{r.label}</span>
 +                      {part && !solution ? (
-+                        <button className="mimir-btn" onClick={() => onAdd(part.type)} aria-label={`Add ${part.name}`}>+ Add</button>
++                        <button className="mimir-btn is-small" onClick={() => onAdd(part.type)} aria-label={`Add ${part.name}`}>+ Add</button>
 +                      ) : null}
 +                    </li>
 +                  );
@@ -3521,11 +3623,11 @@ index 0000000..933d1dd
 +              </ul>
 +            ) : null}
 +
-+            {tab === 'Result' ? (
++            {shown === 'results' ? (
 +              result ? (
 +                <div role="status">
 +                  <p className={complete ? 'mimir-verdict is-passed' : 'mimir-verdict'}>
-+                    {complete ? 'Solved. Your design meets the question.' : 'Not solved yet.'}
++                    {complete ? 'Passed: every check and normal traffic.' : 'Not passing yet.'}
 +                  </p>
 +                  {result.of !== topology ? <p>You changed the design since this test. Run it again.</p> : null}
 +                  <ul className="mimir-checks">
@@ -3547,42 +3649,63 @@ index 0000000..933d1dd
 +                  </ul>
 +                  <small>
 +                    Measured by simulating 20 seconds. A run passes under {MAX_ERROR_RATE * 100}% failed. It uses the
-+                    simulator’s default part sizes, not the question’s full scale.
++                    simulator’s default part sizes, not the question’s full scale, so passing does not make a design
++                    production ready. Try “Can you break it?” next.
 +                  </small>
++                  {complete ? (
++                    <button className="mimir-btn" onClick={() => open(`?${PARAM}=${next.slug}`)}>Next question →</button>
++                  ) : null}
 +                </div>
 +              ) : (
-+                <p>Press “Test my design” to check the rules and send traffic through it.</p>
++                <p>Press “Test my design” in the top bar to check the rules and send traffic through it.</p>
++              )
++            ) : null}
++
++            {shown === 'solution' ? (
++              !reference ? (
++                <p>This question has no reference solution yet.</p>
++              ) : !revealed ? (
++                <>
++                  <p>Try it yourself first if you like. The answer is here whenever you want it.</p>
++                  <button className="mimir-btn" onClick={() => setRevealed(true)}>Show solution</button>
++                </>
++              ) : (
++                <>
++                  <p>{reference.explanation}</p>
++                  {solution ? null : (
++                    <>
++                      <button className="mimir-btn" onClick={() => open(`?${PARAM}=${problem!.slug}&mode=solution`)}>Open on canvas</button>
++                      <small>Your own design stays saved.</small>
++                    </>
++                  )}
++                  <h3>Components</h3>
++                  <ul>
++                    {reference.nodes.map((n) => (
++                      <li key={n.id}><b>{n.label ?? n.type}</b>: {n.rationale}</li>
++                    ))}
++                  </ul>
++                  <h3>Connections</h3>
++                  <ol>
++                    {reference.edges.map((e) => (
++                      <li key={e.id}>{nameOf(e.source)} → {nameOf(e.target)}{e.label ? `: ${e.label}` : ''}</li>
++                    ))}
++                  </ol>
++                </>
 +              )
 +            ) : null}
 +          </div>
 +
-+          <footer>
-+            {solution ? (
-+              <button className="mimir-btn is-primary" onClick={() => open(`?${PARAM}=${problem!.slug}`)}>Try it yourself</button>
-+            ) : (
-+              <button className="mimir-btn is-primary" onClick={test}>Test my design</button>
-+            )}
-+            <button
-+              className="mimir-btn"
-+              disabled={!topology.nodes.some((n) => n.kind === 'client')}
-+              onClick={() => document.querySelector<HTMLButtonElement>('.app-break-btn')?.click()}
-+            >
-+              Break it
-+            </button>
-+            {complete && next ? (
-+              <button className="mimir-btn" onClick={() => open(`?${PARAM}=${next.slug}`)}>Next →</button>
-+            ) : null}
-+            <div>
-+              {solution ? null : <button className="mimir-btn is-small" onClick={reset}>Reset</button>}
-+              {!solution && problem.referenceWorkflow ? (
-+                <button className="mimir-btn is-small" onClick={() => open(`?${PARAM}=${problem!.slug}&mode=solution`)}>See solution</button>
-+              ) : null}
-+              <a className="mimir-btn is-small" href={`/system-design/problems/${problem.slug}`}>Full brief</a>
-+            </div>
-+          </footer>
++          {shown === 'question' ? (
++            <footer>
++              {solution ? null : <button className="mimir-btn is-small" onClick={reset}>Reset design</button>}
++              <a className="mimir-btn is-small" href={`/system-design/problems/${problem.slug}`}>
++                <BookOpen size={14} aria-hidden /> Problem page
++              </a>
++            </footer>
++          ) : null}
 +        </section>
 +      ) : null}
-+    </>
++    </aside>
 +  );
 +}
 diff --git a/src/mimir/Picker.tsx b/src/mimir/Picker.tsx
@@ -3707,10 +3830,10 @@ index 0000000..22de34a
 +}
 diff --git a/src/mimir/mimir.css b/src/mimir/mimir.css
 new file mode 100644
-index 0000000..4931c6c
+index 0000000..9812eaf
 --- /dev/null
 +++ b/src/mimir/mimir.css
-@@ -0,0 +1,499 @@
+@@ -0,0 +1,585 @@
 +.mimir-brand {
 +  display: inline-flex;
 +  align-items: center;
@@ -3765,96 +3888,117 @@ index 0000000..4931c6c
 +  font-size: 12px;
 +}
 +
-+.mimir-chip {
++/* The side bar, laid out like Bug Squash: a strip of buttons and one panel. */
++.mimir-dock {
 +  position: absolute;
-+  right: 12px;
-+  top: calc(var(--bar-clear) + 40px);
-+  z-index: 6;
-+  box-shadow: var(--shadow-md);
++  top: var(--dock-top);
++  bottom: 0;
++  left: 0;
++  z-index: 30;
++  display: flex;
 +}
-+
-+/* The question panel, docked on the right. */
-+.mimir {
-+  position: absolute;
-+  top: var(--bar-clear);
-+  right: 12px;
-+  bottom: 56px;
-+  z-index: 6;
-+  width: min(352px, calc(100% - 24px));
++.mimir-rail {
 +  display: flex;
 +  flex-direction: column;
-+  background: var(--surface);
-+  color: var(--text);
-+  border: 1px solid var(--border);
-+  border-radius: var(--r-lg);
-+  box-shadow: var(--mimir-lift);
-+  font-size: 13px;
-+  line-height: 1.6;
-+  overflow: hidden;
-+}
-+.mimir > header {
-+  display: flex;
-+  flex-wrap: wrap;
-+  align-items: center;
-+  gap: 10px;
-+  padding: 18px 20px 14px;
-+  border-bottom: 1px solid var(--border);
-+}
-+.mimir > header .mimir-hide {
-+  margin-left: auto;
-+}
-+.mimir h2 {
-+  width: 100%;
-+  margin: 0;
-+  font-size: 22px;
-+  line-height: 1.25;
-+}
-+.mimir nav {
-+  display: flex;
-+  width: 100%;
 +  gap: 4px;
-+  padding: 4px;
-+  border-radius: 12px;
++  width: 64px;
++  box-sizing: border-box;
++  padding: 8px 6px;
++  border-right: 1px solid var(--border);
 +  background: var(--surface-2);
 +}
-+.mimir nav button {
-+  flex: 1;
-+  padding: 6px 4px;
++.mimir-rail button {
++  position: relative;
++  display: grid;
++  justify-items: center;
++  gap: 3px;
++  padding: 8px 0 6px;
 +  border: 0;
 +  border-radius: 8px;
 +  background: none;
 +  color: var(--text-dim);
-+  font-size: 12px;
++  font-size: 10px;
 +  font-weight: 600;
-+  white-space: nowrap;
 +  cursor: pointer;
 +}
-+.mimir nav button[aria-pressed='true'] {
++.mimir-rail button small {
++  font-family: 'Mimir Mono', ui-monospace, monospace;
++  font-size: 9px;
++}
++.mimir-rail button:hover {
 +  background: var(--surface);
 +  color: var(--text);
-+  box-shadow: var(--shadow-md);
++}
++.mimir-rail button[aria-pressed='true'] {
++  background: var(--surface);
++  color: var(--accent-ink);
++}
++.mimir-rail button[aria-pressed='true']::before {
++  content: '';
++  position: absolute;
++  top: 8px;
++  bottom: 8px;
++  left: -6px;
++  width: 2px;
++  border-radius: 2px;
++  background: var(--accent);
++}
++
++.mimir {
++  display: flex;
++  flex-direction: column;
++  width: 340px;
++  min-height: 0;
++  box-sizing: border-box;
++  border-right: 1px solid var(--border);
++  background: var(--surface);
++  color: var(--text);
++  font-size: 13px;
++  line-height: 1.6;
++}
++.mimir > header {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  min-height: 40px;
++  padding: 0 12px 0 16px;
++  border-bottom: 1px solid var(--border);
++  font-family: 'Mimir Mono', ui-monospace, monospace;
++  font-size: 11px;
++  font-weight: 600;
++  text-transform: uppercase;
++  letter-spacing: 0.1em;
++}
++.mimir h2 {
++  margin: 6px 0 10px;
++  font-size: 22px;
++  line-height: 1.25;
 +}
 +.mimir-body {
 +  flex: 1;
 +  min-height: 0;
 +  overflow: auto;
-+  padding: 18px 20px;
++  padding: 16px;
 +}
 +.mimir h3 {
 +  margin: 20px 0 8px;
 +  font-size: 11px;
 +  text-transform: uppercase;
 +  letter-spacing: 0.08em;
-+  color: var(--text-faint);
++  color: var(--text);
 +}
 +.mimir-body p {
 +  margin: 0 0 10px;
 +}
-+.mimir-body ul {
++.mimir-body ul,
++.mimir-body ol {
 +  display: grid;
 +  gap: 6px;
 +  margin: 0;
 +  padding-left: 18px;
++}
++.mimir-body .mimir-btn {
++  margin-top: 6px;
 +}
 +.mimir dl {
 +  display: grid;
@@ -3923,21 +4067,11 @@ index 0000000..4931c6c
 +}
 +.mimir > footer {
 +  display: flex;
-+  flex-wrap: wrap;
 +  gap: 8px;
-+  padding: 14px 20px;
++  padding: 10px 16px;
 +  border-top: 1px solid var(--border);
-+  background: var(--surface-2);
 +}
-+.mimir > footer .is-primary {
-+  flex: 1;
-+}
-+.mimir > footer > div {
-+  display: flex;
-+  width: 100%;
-+  gap: 8px;
-+}
-+.mimir > footer > div > * {
++.mimir > footer > * {
 +  flex: 1;
 +}
 +
@@ -3961,6 +4095,9 @@ index 0000000..4931c6c
 +  background: var(--danger-soft);
 +}
 +.mimir-eyebrow {
++  display: flex;
++  align-items: center;
++  gap: 8px;
 +  margin: 0;
 +  font-family: 'Mimir Mono', ui-monospace, monospace;
 +  font-size: 11px;
@@ -4125,16 +4262,17 @@ index 0000000..4931c6c
 +  background: var(--accent-soft);
 +}
 +
-+/* Desktop: one top bar in place of three floating boxes. */
++/* Desktop: a flat top bar, as on Bug Squash. */
 +@media (min-width: 721px) and (min-height: 501px),
 +  (min-width: 721px) and (pointer: fine),
 +  (min-width: 721px) and (pointer: none) {
 +  .app:not(.is-presenting) .app-bar {
++    top: 0;
++    right: 0;
++    left: 0;
 +    gap: 0;
-+    border: 1px solid var(--border);
-+    border-radius: var(--r-lg);
++    border-bottom: 1px solid var(--border);
 +    background: var(--surface);
-+    box-shadow: var(--shadow-md);
 +    pointer-events: auto;
 +  }
 +  .app:not(.is-presenting) .app-bar .app-island {
@@ -4151,48 +4289,119 @@ index 0000000..4931c6c
 +  }
 +}
 +
++.mimir-crumbs {
++  display: flex;
++  align-items: center;
++  gap: 6px;
++  font-size: 13px;
++  color: var(--text-dim);
++}
++.mimir-crumbs a {
++  color: inherit;
++}
++.mimir-crumbs b {
++  color: var(--text);
++}
++.mimir-crumbs b {
++  max-width: 180px;
++  overflow: hidden;
++  white-space: nowrap;
++  text-overflow: ellipsis;
++}
++@media (max-width: 1100px) {
++  .mimir-crumbs b {
++    max-width: 120px;
++  }
++}
++.mimir-actions {
++  display: contents;
++}
++/* A laptop bar cannot hold the question's name, long labels and the load slider. */
++@media (min-width: 721px) and (max-width: 1600px) {
++  .app.has-dock .app-break-long,
++  .app.has-dock .app-share-label {
++    display: none;
++  }
++  .app.has-dock .app-break-short {
++    display: inline;
++  }
++}
++
++/* The canvas area starts where the side bar ends. */
++.app.has-dock .app-body {
++  left: 64px;
++}
++.app.has-dock:has(.mimir) .app-body {
++  left: 404px;
++}
++.app.has-dock .app-slot-left {
++  top: var(--dock-top);
++  bottom: 0;
++  left: 0;
++}
++.app.has-dock .app-slot-left > .pal {
++  border-width: 0 1px 0 0;
++  border-radius: 0;
++  box-shadow: none;
++}
++/* The side bar's Parts button does this job; other questions' shortcuts do not belong here. */
++.app.has-dock .stage-toggle-library,
++.app.has-dock .app-body.has-inspector .cv-hint-idle,
++.app.has-dock .cv-empty button:nth-of-type(n + 2) {
++  display: none;
++}
++@media (max-width: 1100px) {
++  .mimir {
++    width: 300px;
++  }
++  .app.has-dock:has(.mimir) .app-body {
++    left: 364px;
++  }
++}
++@media (max-width: 720px), (pointer: coarse) and (max-height: 500px) {
++  .mimir-dock {
++    top: auto;
++    right: 0;
++    bottom: 56px;
++    flex-direction: column;
++    max-height: 45%;
++  }
++  /* The bottom bar's Build tab already opens the parts. */
++  .mimir-rail button[data-view='parts'] {
++    display: none;
++  }
++  .mimir-rail {
++    flex-direction: row;
++    justify-content: space-around;
++    width: 100%;
++    border-top: 1px solid var(--border);
++    border-right: 0;
++  }
++  .mimir-rail button {
++    flex: 1;
++    min-height: 44px;
++  }
++  .mimir-rail button::before {
++    display: none;
++  }
++  .mimir {
++    width: 100%;
++  }
++  .app.has-dock .app-body,
++  .app.has-dock:has(.mimir) .app-body {
++    left: 0;
++  }
++  .mimir-crumbs,
++  .mimir-actions .mimir-btn {
++    font-size: 12px;
++  }
++}
++
 +/* The small controls floating on the canvas share one look. */
 +.app .stage-toggle,
 +.app .fp-trigger {
 +  border-color: var(--border);
 +  box-shadow: var(--shadow-md);
-+}
-+
-+/* Keep the diagram, zoom buttons and map clear of the open panel. */
-+.app-body:has(.mimir) .stage-safe,
-+.app-body:has(.mimir) .cv-zoom,
-+.app-body:has(.mimir) .mm {
-+  right: 376px;
-+}
-+/* Step clear of the settings panel and the charts, as the zoom buttons do. */
-+.app-body.has-inspector .mimir,
-+.app-body.has-inspector .mimir-chip {
-+  right: calc(var(--ins-w) + var(--sp-3) * 2);
-+}
-+.app-body.has-metrics .mimir {
-+  bottom: calc(var(--strip-shown) + var(--sp-3) * 2 + 44px);
-+}
-+@media (max-width: 720px), (pointer: coarse) and (max-height: 500px) {
-+  .mimir {
-+    top: auto;
-+    height: 55%;
-+  }
-+  .app-body:has(.mimir) .stage-safe,
-+  .app-body:has(.mimir) .cv-zoom,
-+  .app-body:has(.mimir) .mm {
-+    right: 12px;
-+  }
-+}
-+
-+/* Not enough room for both panels: while a part's settings are open, keep only the question's title and buttons. */
-+@media (max-width: 1600px) {
-+  .app-body.has-inspector .mimir {
-+    bottom: auto;
-+  }
-+  .app-body.has-inspector .mimir-body,
-+  .app-body.has-inspector .mimir nav {
-+    display: none;
-+  }
 +}
 +
 +/* Upstream's star button: in Mimir's bar it would read as Mimir's own. */
