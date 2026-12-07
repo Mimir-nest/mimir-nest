@@ -125,8 +125,8 @@ export const systemDesignProblems: SystemDesignProblem[] = [
     category: "Fundamentals",
     description: "Build a high-performance URL shortening service like TinyURL or Bitly that generates 7-character aliases, handles 100:1 read-to-write ratios, and caches hot redirect lookups.",
     scale: "100M URLs/month · 10B redirects/month",
-    budget: "$800/month",
-    maxBudgetUsd: 800,
+    budget: "$1,000/month",
+    maxBudgetUsd: 1000,
     estimatedTime: "20–30 min",
     requirements: [
       "Generate unique, non-predictable 7-character shortened URLs",
@@ -135,7 +135,7 @@ export const systemDesignProblems: SystemDesignProblem[] = [
       "Analytics telemetry on click counts and geographic origins"
     ],
     constraints: [
-      "Monthly infrastructure cost under $800/month",
+      "Monthly infrastructure cost under $1,000/month",
       "Must include an in-memory cache (Redis / Memcached) for top 20% hot URLs",
       "Relational or NoSQL database with secondary indexing for fast lookups",
       "Load balancer routing traffic to redundant backend nodes"
@@ -148,7 +148,7 @@ export const systemDesignProblems: SystemDesignProblem[] = [
         { from: ["backend", "microservice"], to: ["postgres", "nosql", "mysql"] }
       ],
       minNodes: 4,
-      maxBudgetUsd: 800
+      maxBudgetUsd: 1000
     },
     referenceWorkflow: {
       explanation: "A high-read 100:1 URL redirect pipeline caching hot aliases in Redis with sub-15ms p99 response times and backing persistence in PostgreSQL.",
@@ -398,7 +398,8 @@ export const systemDesignProblems: SystemDesignProblem[] = [
         { id: "ref-ranking-yt", type: "backend", position: { x: 1010, y: 340 }, label: "Deep Ranking Model", subtitle: "CTR & Watch Time Predictor", rationale: "Ranks 500 candidates by predicting user click probability and expected watch time using rich features." },
         { id: "ref-embeddings-yt", type: "search", position: { x: 1350, y: 100 }, label: "Vector Search Index", subtitle: "HNSW / ScaNN Embeddings", rationale: "In-memory approximate nearest neighbor vector search index for candidate filtering." },
         { id: "ref-features-yt", type: "redis", position: { x: 1350, y: 220 }, label: "Redis Feature Store", subtitle: "Real-Time User History", rationale: "Ultra-fast feature store serving user recent watch sequence and video freshness metadata." },
-        { id: "ref-stream-yt", type: "kafka", position: { x: 1350, y: 340 }, label: "Watch & Click Stream", subtitle: "Kafka Event Telemetry", rationale: "Buffers user interactions (watch duration, impressions, skips) for real-time model retraining." }
+        { id: "ref-stream-yt", type: "kafka", position: { x: 1350, y: 340 }, label: "Watch & Click Stream", subtitle: "Kafka Event Telemetry", rationale: "Buffers user interactions (watch duration, impressions, skips) for real-time model retraining." },
+        { id: "ref-catalog-yt", type: "nosql", position: { x: 1320, y: 420 }, label: "Catalog & Watch History", subtitle: "Persistent Store", rationale: "Durably stores the video catalog and each user's watch history." }
       ],
       edges: [
         { id: "re-yt1", source: "ref-user-yt", target: "ref-cdn-yt", label: "Request Feed" },
@@ -407,7 +408,8 @@ export const systemDesignProblems: SystemDesignProblem[] = [
         { id: "re-yt4", source: "ref-candidate-yt", target: "ref-embeddings-yt", label: "Vector Search (<20ms)" },
         { id: "re-yt5", source: "ref-candidate-yt", target: "ref-ranking-yt", label: "Send Candidates" },
         { id: "re-yt6", source: "ref-ranking-yt", target: "ref-features-yt", label: "Fetch Features" },
-        { id: "re-yt7", source: "ref-user-yt", target: "ref-stream-yt", label: "Log Telemetry" }
+        { id: "re-yt7", source: "ref-user-yt", target: "ref-stream-yt", label: "Log Telemetry" },
+        { id: "re-yt-catalog", source: "ref-ranking-yt", target: "ref-catalog-yt", label: "Watch History" }
       ]
     }
   },
@@ -846,6 +848,7 @@ export const systemDesignProblems: SystemDesignProblem[] = [
     referenceWorkflow: {
       explanation: "A high-scale web crawling pipeline using a polite URL frontier priority queue, dedicated DNS cache clusters, worker fetchers with SimHash deduplication, and S3 raw HTML storage.",
       nodes: [
+        { id: "ref-seed-cr", type: "desktop", position: { x: -270, y: 220 }, label: "Seed URL Source", subtitle: "Crawl Seeds & Schedules", rationale: "Feeds seed and recrawl URLs into the frontier; this is where traffic enters." },
         { id: "ref-frontier-cr", type: "queue", position: { x: 50, y: 220 }, label: "URL Frontier Queue", subtitle: "Politeness & Priority Queues", rationale: "Manages host-partitioned queues enforcing 1-second politeness delays between requests to the same domain." },
         { id: "ref-dns-cr", type: "dns", position: { x: 370, y: 100 }, label: "DNS Cache Cluster", subtitle: "Local Unbound DNS Layer", rationale: "Eliminates internet DNS resolution bottlenecks by caching domain-to-IP lookups locally." },
         { id: "ref-fetcher-cr", type: "backend", position: { x: 690, y: 220 }, label: "Web Fetcher & Parser", subtitle: "Async HTML Scraper", rationale: "Downloads HTML pages, parses DOM trees, extracts outgoing hyperlinks, and computes 64-bit SimHash checksums." },
@@ -853,6 +856,7 @@ export const systemDesignProblems: SystemDesignProblem[] = [
         { id: "ref-db-cr", type: "nosql", position: { x: 1030, y: 340 }, label: "Doc & Fingerprint DB", subtitle: "SimHash & Crawl Metadata", rationale: "High-throughput database recording visited URL hashes, last-modified dates, and deduplication fingerprints." }
       ],
       edges: [
+        { id: "re-c0", source: "ref-seed-cr", target: "ref-frontier-cr", label: "Seed URLs" },
         { id: "re-c1", source: "ref-frontier-cr", target: "ref-fetcher-cr", label: "Pull Next URL" },
         { id: "re-c2", source: "ref-fetcher-cr", target: "ref-dns-cr", label: "Resolve Host IP" },
         { id: "re-c3", source: "ref-fetcher-cr", target: "ref-s3-cr", label: "Save Raw HTML" },
@@ -1101,6 +1105,6 @@ export const nodeCostMap: Record<string, number> = {
 export function calculateArchitectureCost(nodes: Array<{ data?: { type?: string } }>): number {
   return nodes.reduce((sum, n) => {
     const type = n.data?.type || "custom";
-    return sum + (nodeCostMap[type] || 50);
+    return sum + (nodeCostMap[type] ?? 50);
   }, 0);
 }

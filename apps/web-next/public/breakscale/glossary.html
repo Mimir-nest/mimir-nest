@@ -1,0 +1,1108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>System design glossary | Breakscale</title>
+    <meta
+      name="description"
+      content="Plain-language definitions of 120 system design terms: latency percentiles, throughput, queueing, backpressure, sharding and more. Each explains what it means and why it matters."
+    />
+    <link rel="canonical" href="https://breakscale.vercel.app/glossary" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://breakscale.vercel.app/glossary" />
+    <meta property="og:site_name" content="Breakscale" />
+    <meta property="og:title" content="System design glossary" />
+    <meta
+      property="og:description"
+      content="120 system design terms explained in plain language, each with why it matters."
+    />
+    <meta property="og:image" content="https://breakscale.vercel.app/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json">
+{"@context":"https://schema.org","@type":"DefinedTermSet","@id":"https://breakscale.vercel.app/glossary","name":"System design glossary","description":"Plain-language definitions of the terms used in distributed systems and system design, each with why it matters.","url":"https://breakscale.vercel.app/glossary","hasDefinedTerm":[{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#rps","name":"RPS","description":"Requests per second. How much traffic is arriving. Every system has a point where more requests per second stops meaning more work done and starts meaning longer queues, so this is the dial you turn to find that point.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#ms","name":"ms","description":"Milliseconds, one thousandth of a second. The unit for how long something took. For scale: 1ms is imperceptible, 100ms feels instant, 1,000ms (one second) is a noticeable wait, and past about 3,000ms most people give up.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#latency","name":"Latency","description":"How long one request takes from start to finish. Measured here at the client, so it includes every hop, every queue and every retry along the way. It is the number your users actually feel.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#percentile","name":"Percentile","description":"A ranking, not an average. Sort every request by how long it took. The 50th percentile is the one in the middle, the 99th is near the slow end. Percentiles are used instead of averages because one very slow request barely moves an average but is a real person waiting.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#p50","name":"p50","description":"The typical request: half were faster, half slower. Also called the median. It tells you what a normal experience looks like, but it deliberately ignores the worst half, so a healthy p50 can hide serious problems.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#p95","name":"p95","description":"The slowest 1 in 20 requests. Sits between the typical case and the worst case. Useful for spotting trouble building before it shows up in p99.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#p99","name":"p99","description":"The slowest 1 in 100 requests. The number to watch. It is where overload shows up first: p50 can look perfectly fine while p99 climbs, because queues punish the unlucky requests long before they slow down the typical one. On a busy page made of many requests, almost every user hits their p99 somewhere.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#queue-time","name":"Queue time","description":"Time spent waiting for a free slot, not being worked on. A request that takes 200ms might have been served in 5ms and queued for 195. Under load, most latency is waiting rather than working, which is why adding capacity helps more than making the work itself faster.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#throughput","name":"Throughput","description":"Requests finished per second. Work actually completed, as opposed to work arriving. Once a system is saturated, throughput flattens out no matter how much more traffic you send: that flat line is the system telling you its real limit.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#offered","name":"Offered","description":"Traffic arriving, whether or not it succeeds. Compare it with goodput. The gap between the two lines is the traffic your system is failing to serve.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#goodput","name":"Goodput","description":"Requests that actually succeeded, per second. The only throughput number that counts, because a fast error is still an error. A system can look busy while its goodput is zero, which is exactly what a retry storm looks like.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#traffic-source","name":"Traffic source","description":"One group of users, drawn as a client, and what it sends. The system numbers average every group together, so checkout users failing badly can hide inside a small overall error rate while browsers are fine. Watching each source on its own shows who is actually hurting, and following that source on the canvas shows where.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#traffic-shape","name":"Traffic shape","description":"How a client’s load is spread out over time. Two systems can see the same requests per second and fare very differently, because one gets them evenly and the other in a rush. Size for the shape you will actually see, not only the average.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#bursty-traffic","name":"Bursty traffic","description":"Requests arriving in clumps instead of one at a time. The average looks fine, but each clump lands on a queue all at once, so the slowest requests wait much longer. Extra capacity or a longer queue absorbs clumps; the average rate alone will not tell you that you need it.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#thundering-herd","name":"Thundering herd","description":"Many callers hitting a system at the very same moment. It happens when a popular cache entry expires, a service comes back after a deploy, or every client wakes on the same timer. The average rate can look fine, but no queue can take everyone at once, so many of them fail. Spreading them out with jitter is the usual fix.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#jitter","name":"Jitter","description":"A small random delay that stops callers acting in lockstep. If every client retries, reconnects or refreshes at exactly the same moment, they arrive as a herd. Adding a random wait to each one spreads the same work over a window the system can absorb.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#dropped","name":"Lost","description":"Requests that arrived but did not succeed. The gap between offered and goodput. Some were shed on purpose to protect the system, some timed out, some hit errors. The failure breakdown tells you which.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#error-rate","name":"Error rate","description":"The share of requests that failed. Counts every kind of failure together. Watch it alongside latency: a system that sheds load keeps latency low and error rate high, while one that queues everything does the opposite.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#shed","name":"Turned away","description":"Refused at once: every slot busy and the line full. A deliberate defence, not a malfunction. Refusing a request instantly is far cheaper than accepting it, making it wait, and failing anyway, and it keeps the system responsive for everyone else.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#timeout","name":"Timeout","description":"The caller gave up waiting. The work usually carries on downstream even though nobody is waiting for the answer any more, so the capacity is spent for nothing. That is what makes retry storms so destructive.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#retry","name":"Retry","description":"Automatically asking again after a failure. Helpful when failures are rare and random. Harmful when the system is already overloaded, because retries add load exactly when there is least to spare.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#retry-storm","name":"Retry storm","description":"Retries multiplying the overload that caused them. A slow service causes timeouts, timeouts cause retries, retries add load, which makes it slower still. Systems can collapse to zero goodput this way while looking fully busy.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#at-most-once","name":"At most once","description":"Something that happens once or not at all, never twice. A retry after a timeout can charge a card twice, because the first try may still finish after the caller stopped waiting. Payments have to hold this rule even when everything around them is slow.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#idempotency-key","name":"Idempotency key","description":"A label on a request that lets a server spot a repeat. The client picks it once and sends the same one on every retry. The server remembers each key whose call succeeded, so a retry gets that answer back instead of charging again. A key whose call failed is forgotten so the retry can do the work, so keep the keys where the card is charged. A part in front of it forgets a call that charged and then failed on the way back, and the retry charges again.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#duplicate-delivery","name":"Duplicate delivery","description":"The network hands the same request over twice. A link that resends what it thinks was lost can deliver one request twice, with no retry anywhere in your code. The second copy does the work again, so a payment is charged twice unless the part that charges spots the repeat by its idempotency key.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#process-pause","name":"Process pause","description":"A process that stops for a moment and then carries on. A long garbage collection, or a machine that is briefly starved, can freeze a server for seconds without crashing it. Its callers cannot tell it apart from a dead one, so their timeouts fire and they send the request again. When it wakes up it finishes the first try too, and a payment is charged twice unless the part that charges checks the idempotency key.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#one-way-partition","name":"One-way partition","description":"Requests get through, answers do not. A link can fail in one direction only. The far end gets the request and does the work, but the answer never comes back, so the caller only learns anything when its timeout gives up. A retry then does the work a second time. A caller with no timeout waits for good.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#acknowledged-write","name":"Acknowledged write","description":"A write the caller was told was saved. Once you tell a user their change is saved, losing it is a broken promise, not a slow request. Where the system says saved decides what a crash can take away.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#lost-write","name":"Lost write","description":"An acknowledged write that never reached storage. A write-behind cache says saved before it saves, and so does a database that puts writes on disk after it answers, so a crash in between loses work the user thinks is safe. Nothing on screen fails when it happens, which is why it has to be checked.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#durability","name":"Durability","description":"Whether a saved write survives a crash. A database can answer as soon as a write is in memory and put it on disk a moment later. That is quicker to answer, but a crash or restart in that moment loses writes the user was told were saved. Writing to disk before answering closes the gap.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#read-your-writes","name":"Read your writes","description":"After you save something, your next read shows it. A replica that is behind can show you the old version of what you just changed, which looks to the user like the save did not work. One fix is to send a read to the primary while the replicas are behind on that record. The primary has every write, and it takes on that extra work.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#utilisation","name":"Utilisation","description":"How much of a component’s capacity is in use. The single best early warning. Waiting time rises gently up to about 70%, then sharply, and becomes unbounded as it approaches 100%. A component at 95% is not \"nearly fine\". It is about to fall over.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#capacity","name":"Slots","description":"How many requests a component can work on at once. Think of it as the number of checkout tills open; each one is a slot. Anything beyond that waits in line. Capacity times (1000 ÷ service time) gives the most requests per second a component can possibly handle.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#service-time","name":"Service time","description":"How long the component takes to do the work itself. Excludes any queueing. It is the best case for that component: a request can never be faster than this, and under load it will be much slower.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#backlog","name":"Backlog","description":"Work piled up waiting to be processed. A backlog that keeps growing means arrivals are outpacing the workers, and it will never recover on its own. A backlog that spikes and drains is a system absorbing a burst, which is what queues are for.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#queue-limit","name":"Queue limit","description":"The longest the waiting line is allowed to get. Once it is full, new requests are shed instead of queued. Setting it is a real trade-off: a long queue absorbs bursts but makes waits longer, while a short one fails fast and stays responsive.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#instances","name":"Instances","description":"How many copies of a component are running. Scaling out means running more copies. Doubling instances roughly doubles the work you can do, right up until a shared dependency further down becomes the new bottleneck.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#bottleneck","name":"Bottleneck","description":"The one component that limits the whole system. A system is only as fast as its narrowest point. Adding capacity anywhere else changes nothing, which is why finding the bottleneck matters more than optimising everything.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#waiting-on-calls","name":"Waiting on its calls","description":"Slots held while a request waits on a component it called. A server that calls a database keeps the request’s slot for the whole time it waits for the answer, even though it is doing no work. That is how a server can look barely busy with every slot taken: the slow part is further down, and its wait is being held here.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#backpressure","name":"Backpressure","description":"A slow part pushing its wait back onto whoever calls it. When one component falls behind, everything that calls it waits longer and holds its slots longer, so the callers fill up too, all the way back to your users. The part that looks full is often not the cause. Follow the slots waiting on calls down the chain until you reach the part busy doing real work.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#load-balancer","name":"Load balancer","description":"Spreads incoming requests across several servers. Lets you scale out by adding servers. It does not create capacity, though. If every server talks to the same database, that database is still the bottleneck.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#cache","name":"Cache","description":"Remembers recent answers so the work is not repeated. A hit is answered immediately; a miss costs a full trip to whatever is behind it. For one cache, at 90% the database sees a tenth of the traffic. By default each cache rolls that chance independently, so stacking two 80% caches leaves about 4% of traffic for whatever is behind them. Turn on remembering keys and it holds real keys instead: the second cache then only sees what the first could not keep, and hits far less.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#hit-rate","name":"Hit rate","description":"The share of requests a cache can answer by itself. Small changes here have outsized effects. Going from 90% to 80% hit rate on one cache does not add 10% more database load: it doubles it. With the hit rate set, each hop rolls independently, so chaining caches multiplies miss chances. A cache that remembers its keys measures its hit rate instead: it hits more when a few keys are hot and less when traffic is spread evenly.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#cdn","name":"CDN","description":"A cache close to your users, in front of everything. Serves the common requests before they ever reach your servers. The cheapest traffic to handle is traffic your system never sees. Its hit rate is rolled independently of every other cache on the path.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#queue","name":"Queue","description":"Accepts work now so it can be done later. The caller gets an answer immediately while the work is buffered for a worker. This is how a system absorbs a spike instead of collapsing under it, but only if the workers eventually catch up.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#async","name":"Asynchronous","description":"Answering before the work is finished. Keeps the user waiting only for an acknowledgement rather than the whole job. The trade-off is that the answer is a promise, and the work can still fail after you have replied.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#worker","name":"Worker","description":"Processes queued work in the background. Workers set the drain rate. If they are slower than arrivals, the backlog grows without limit no matter how big the queue is.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#rate-limiter","name":"Rate limiter","description":"Caps how many requests are let through per second. Protects what is behind it by refusing excess traffic cheaply and immediately. Errors go up, but latency stays flat and the service survives, which is often the better failure.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#burst","name":"Burst","description":"How much traffic can arrive at once before limiting starts. Lets a rate limiter absorb a short spike without punishing normal, uneven traffic. Real traffic arrives in clumps, not at a steady drip.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#breaker","name":"Circuit breaker","description":"Stops calling a dependency that is already failing. When errors pass a threshold it opens and fails instantly without calling downstream, giving the struggling service room to recover. It then lets a few test requests through to check whether it is safe to resume.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#autoscaler","name":"Autoscaler","description":"Adds and removes instances to track a utilisation target. Watches a component and scales it to keep utilisation near a setpoint. New instances take time to start, so capacity always lags load. That is why a sharp spike still hurts even with autoscaling on.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#warmup","name":"Warm-up","description":"The delay before a new instance can serve traffic. Machines boot, caches fill, connections open. Scaling up is never instant, and this gap is when the system is most likely to fail.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#shard","name":"Shard","description":"A slice of the data, held on its own partition. Splitting data across shards multiplies capacity, as long as traffic spreads evenly. One popular key breaks that assumption: a single shard saturates while the rest sit idle, and the total looks healthy while users see failures.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#hot-key","name":"Hot key","description":"One piece of data that far more requests want. Defeats sharding, because a single key can only live on one shard. Average utilisation stays low while that one shard is on fire.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#zipf","name":"Zipf spread","description":"A few keys get most requests, a long tail gets the rest. Real traffic looks like this: a few popular users, products or videos, and many rare ones. The average load can look fine while whatever owns the top key is full. This simulator has only 64 keys, so its tail is much shorter than a real one with millions.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#ttl","name":"TTL","description":"How long a cached answer is kept before it is fetched again. A short TTL keeps answers fresh but sends more reads to the store. When a hot key expires, every reader that misses it goes to the store at the same moment, and a cache that restarts empty does the same for every key at once. That rush is called a cache stampede.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#read-replica","name":"Read replica","description":"A copy of the database that serves reads only. Most workloads read far more than they write, so replicas scale the common case cheaply. The cost is that a replica can be slightly behind the primary.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#replication-lag","name":"Replication lag","description":"How far behind the primary a replica is. A write takes time to reach the replicas. Read during that window and you get the old value, which is why a user can save a change and then not see it.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#stale-read","name":"Stale read","description":"Getting an out-of-date answer from a replica. The visible cost of scaling reads. Usually harmless, occasionally serious. Showing a stale balance or an unsaved edit is how this becomes a real bug.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#region","name":"Region","description":"A separate location your system runs in. Running in more than one region means one can fail without taking everything down. Failover is not instant, though, and requests arriving mid-switch are still lost.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#client","name":"Client","description":"Where the traffic comes from. Stands in for your users. It is also where end-to-end latency is measured, so the numbers it reports are what a real person would actually experience, including every hop and retry along the way.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#service","name":"Service","description":"A server that handles requests and calls its dependencies. The ordinary building block of a system. It waits for every dependency it calls before it can answer, so it is only ever as fast as its slowest one.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#database","name":"Database","description":"Stores the data. Usually the first thing to saturate. Databases are harder to scale than servers: you can add application servers freely, but they all tend to talk to the same database, which is why it so often turns out to be the bottleneck.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#objectstore","name":"Object store","description":"Blob storage: high flat latency, very wide pool. Stores files and blobs rather than rows. Every request pays a high flat latency, but the pool is so wide that saturating it takes deliberate effort. Keep user-facing reads behind a cache and it is the cheapest storage you have.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#searchindex","name":"Search index","description":"Search cluster where writes pay extra and appear late. Searches are cheap, but each write pays an indexing surcharge and only becomes searchable after a refresh delay. Bulk writes can starve the queries that were never the problem, and a search inside the delay window returns the old result.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#timeseriesdb","name":"Time-series database","description":"Built for appends; range queries cost hundreds of them. It swallows appends by the thousand, while a range query scans and aggregates many points at once. A few percent of range queries can dominate the whole store, which is why metrics do not live in your main database.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#graphdb","name":"Graph database","description":"Stores relationships; deeper queries multiply the work. Each extra hop of traversal multiplies the edges visited by about three. A friends-of-friends query costs several times a direct lookup, and one more hop multiplies it again, so depth is the knob to watch.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#coldstorage","name":"Cold storage","description":"The archive tier: cheap to keep, seconds to read. Retrieval takes seconds per request, and that is its whole identity. It is fine for a trickle of restores fed from a queue and hopeless for anything a user is actively waiting on.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#vectordb","name":"Vector database","description":"Similarity search over embeddings. Finds the items most similar to a query rather than exact matches. Cost grows with the size of the index and explodes as recall approaches perfect, so the recall setting is really a latency setting read backwards.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#streambroker","name":"Stream broker","description":"A partitioned, replayable log between services. Producers are acknowledged instantly and each consumer group reads at its own pace, so a slow consumer builds lag instead of slowing anyone else. Partition count, not consumer count, caps how fast a group can drain.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#pubsub","name":"Pub/sub topic","description":"One publish becomes one delivery per subscriber. Total load is multiplied by the number of subscribers whether you noticed or not. A slow subscriber fails on its own without delaying the others, which is the point of the decoupling.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#websocket","name":"WebSocket gateway","description":"Holds long-lived connections; the scarce thing is slots. Capacity here is concurrent connections held open, not requests per second. At 30 new connections a second, each held for 8 seconds, 240 slots are simply occupied, which is why chat systems run out of sockets long before CPU.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#apigateway","name":"API gateway","description":"The front door: authenticates, rate limits, and routes. Three kinds of refusal happen here so the backends only ever see traffic worth serving. Watch the split between admitted, throttled, and failed auth to tell an attack from an outage.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#sidecar","name":"Sidecar proxy","description":"A proxy beside one service: a tax paid for resilience. It charges its own service time on every request and pays you back with retries, deadlines, and ejecting an upstream that keeps failing. Put one at every hop and the taxes stack; that is a service mesh.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#lambda","name":"Serverless function","description":"Scales instantly to a cap, with a cold-start penalty. There is no queue: past the concurrency cap, requests are refused outright. A request that finds no warm instance pays the cold start, so idle periods and sudden bursts are exactly when it is slowest.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#cron","name":"Cron job","description":"Fires on a schedule and dumps its whole batch at once. Between firings it does nothing at all. The database that handles the daytime load falls over at midnight not because traffic grew, but because the whole batch arrived in the same instant.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#bulkhead","name":"Bulkhead","description":"Caps calls in flight to the dependency behind it. When that dependency slows down, the pool fills within one round trip and the excess fails fast here instead of queueing behind a sick service. Watching the pool fill is your earliest warning of a slow dependency.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#retryqueue","name":"Retry queue","description":"Delivers messages, retries failures, keeps the dead. It acknowledges the sender instantly, delivers downstream itself, and redelivers failures. Messages that fail every attempt land on the dead letter shelf: counted, not vanished.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#transcoder","name":"Transcoder","description":"A batch farm where each job takes seconds. Throughput is boxes times jobs-per-box divided by job time, so size it against arrivals. Undersize it by even 10% and the backlog grows forever, because the deficit is structural rather than a burst.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#edgecompute","name":"Edge compute","description":"A small function running close to the user. The share of requests it can fully answer never touches your origin; the rest pass through and pay the full path. Unlike a cache hit rate, that share is a property of your code, not your traffic.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#writebehind","name":"Write-behind cache","description":"Acknowledges writes from memory, flushes them later. The caller sees a one-millisecond write while the store sees the same load smoothed out. Crash it, and every write still in the buffer is lost after being confirmed, which is the trade you are making.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#loadshedder","name":"Load shedder","description":"Refuses traffic by priority when tokens run low. Low-priority traffic must leave a reserve of tokens untouched, so under saturation it is dropped first while the traffic that matters keeps being admitted. Degradation as a policy rather than an accident.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#service-cv","name":"How uneven the work is","description":"Whether every request costs the same, or some cost far more. A component where every request takes exactly 20ms behaves very differently from one averaging 20ms with occasional 200ms outliers. Unevenness alone makes queues form and pushes up the slowest requests, even with the average unchanged.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#headroom","name":"Can keep up with","description":"How many times the arriving traffic this could take. The ceiling divided by what is actually arriving. Above 1× it is keeping up, below 1× it cannot, and the component with the smallest number is your bottleneck. This is the fastest way to find one without reading a chart.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#read-fraction","name":"Read share","description":"How much of the traffic reads rather than writes. It decides how much a replica can help. At 95% reads, adding replicas scales almost everything; at 50%, half the traffic still lands on the one primary no matter how many replicas you add.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#target-util","name":"Utilisation target","description":"The busyness an autoscaler tries to hold a component at. Set it low and you pay for idle capacity; set it high and there is no slack left to absorb a spike while new capacity boots. Around 60 to 70% is the usual compromise, and that is not a coincidence: past 70% waiting time climbs sharply.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#partitions","name":"Partitions","description":"The independent lanes a log is split into. A consumer group takes one message per partition at a time, so partition count, not consumer count, caps how fast a group can drain. Adding consumers beyond the partition count does nothing at all.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#consumer-lag","name":"Consumer lag","description":"How far behind the head of the log a group is. It grows while a group’s consumers are slower than the producers and drains when they catch up. Lag that keeps growing will eventually cross the retention limit, and then messages are lost to that group.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#retention","name":"Retention","description":"How far back a log keeps messages. A consumer group that falls further behind than the retention limit skips ahead, and the skipped messages are gone for it. The producer never notices; only the lagging group pays.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#cold-start","name":"Cold start","description":"The extra delay when no warm instance is free. The platform must provision and boot an instance before your function even runs. Short keep-warm times and bursty traffic are the recipe for a high cold-start rate.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#dead-letter","name":"Dead letter","description":"A message that failed every delivery attempt. It is parked on a shelf instead of vanishing, so failures stay countable and replayable. A growing dead letter count means something downstream is persistently broken, not just slow.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#redelivery","name":"Redelivery","description":"A failed delivery being tried again. It rises before dead letters do, so it is your early warning. Redeliveries also add load exactly when the downstream is already struggling, which is the retry trade-off in miniature.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#dirty-write","name":"Dirty write","description":"A write acknowledged but not yet saved to the store. Every dirty write is data the caller believes is safe. A crash of the buffer loses all of them at once, after they were confirmed, which is why the count is worth watching.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#fan-out","name":"Fan-out","description":"How many deliveries one publish becomes. Total load downstream is the publish rate multiplied by the fan-out. Adding a subscriber silently adds a whole copy of the traffic, which is the easiest way to grow load without noticing.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#tokens","name":"Tokens","description":"The spendable budget inside a rate limiter’s bucket. One token is spent per admitted request and the bucket refills at the configured rate. An empty bucket is a limiter working hard: everything beyond the refill rate is being refused.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#connection-slot","name":"Connection slot","description":"Room for one held connection on a gateway. A connection occupies its slot for its whole lifetime, not just while data flows. Held connections settle at connect rate times lifetime, so lifetime matters as much as traffic.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#outlier-ejection","name":"Outlier ejection","description":"A proxy dropping an upstream that keeps failing. After enough consecutive failures the proxy stops calling the upstream for a while and fails fast instead. Simpler than a windowed error rate on purpose; this is how sidecar health checking actually works.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#stale-search","name":"Stale search","description":"A search answered from the old index. A write only becomes searchable after the refresh delay, so a search inside that window cannot see it. The stale rate rises with the delay and with write volume.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#range-query","name":"Range query","description":"A query that scans many points at once. It costs hundreds of appends worth of work, so a small share of range queries can dominate a store sized for pure ingest. Watch the mix, not just the total rate.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#traversal-depth","name":"Traversal depth","description":"How many hops a graph query walks. Every extra hop multiplies the edges visited by about three. Depth 3 costs roughly nine times depth 1, which is why deep traversals get expensive so fast.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#recall","name":"Recall","description":"How close to perfect a similarity search must be. Cost scales with one over one minus recall: the last percent costs more than everything before it. Trading a little recall buys a lot of latency back.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#edge-share","name":"Edge share","description":"The fraction of requests answered at the edge. It is a property of your code, not your traffic: raising it is engineering work, not luck. Everything outside the share pays the full trip to the origin.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#origin-fetch","name":"Origin fetch","description":"A CDN miss travelling to your servers. The origin fetch rate is the load that actually reaches you; offered minus that is what the CDN absorbed. Small drops in hit rate multiply this number quickly.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#lock-contention","name":"Lock contention","description":"Writes waiting for other writes to finish. A database protects shared data with locks, so each write entering service waits on the writes already holding them. The wait grows with concurrent writers, not with fleet size; adding instances speeds up reads and does nothing here. When lock wait dominates, the fixes are fewer or faster writes, read replicas, or sharding the data itself.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#prefix-ceiling","name":"Prefix ceiling","description":"A blob store limit that applies per prefix, not store-wide. Object storage partitions by key prefix, and each prefix sustains only so many requests per second. A hot prefix gets refused with a slowdown while the rest of the store idles, so the fix is spreading your keys, not buying capacity. This is the S3 503 SlowDown.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#rendition","name":"Rendition","description":"One output quality produced from one source file. An encode job produces the whole quality ladder: several output files per input. Storage behind the farm therefore sees the job rate multiplied by the ladder size, and that write amplification, not the upload rate, is what you size the store for.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#cpu-budget","name":"CPU budget","description":"The hard per-request execution limit of an edge runtime. Edge platforms kill a request whose code runs past the budget and your traffic falls through to the origin anyway. Push heavier logic outward and the budget starts eating the very share you were trying to answer at the edge, so the measured at-edge share is the honest number, not the share your code claims.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#no-route","name":"No route","description":"The request had nowhere to go. A component tried to pass work downstream but nothing was wired to it. Usually a gap in the diagram rather than a capacity problem: check the component has an outgoing connection.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#depth-limit","name":"Went round in a loop","description":"The request kept coming back round, so it was stopped. A safety net for loops. If your components are wired in a circle, a request would travel forever, so it is stopped after 32 hops. A loop with more than one way back makes more calls on every lap, so a request there is also stopped once it has made 256 calls into the loop. Seeing this means your design has a loop: follow the arrows and remove the one that leads back.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#throttled","name":"Throttled","description":"Refused by a rate limiter. The limiter had no tokens left, so the request was turned away instantly rather than being allowed to pile up. Deliberate protection, not a malfunction.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#rejected","name":"Refused (circuit open)","description":"Refused by an open circuit breaker. The breaker had already decided the dependency was unhealthy, so it failed immediately without calling it. This is the breaker doing its job: the dependency gets quiet time to recover.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#crashed","name":"Crashed","description":"The component is down. Something you knocked over deliberately, or a fault that was injected. Requests that were in flight are lost and new ones fail immediately until it comes back.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#partitioned","name":"Partitioned","description":"The connection between two components is cut. Both components are running fine, but they cannot reach each other. Network partitions are the failure people forget to plan for, because nothing looks broken from either side on its own.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#packet-loss","name":"Packet loss","description":"The connection loses some of the requests sent across it. Both components are running and the connection is up, but a share of what crosses it never arrives. Retries hide a little loss well, because each try gets a fresh chance, but every retry is extra load on the caller.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#conn-refused","name":"Connection refused","description":"Turned away because every connection slot was held. The gateway was full of live connections, not busy with requests. More slots, shorter connection lifetimes, or fewer connections are the levers that help.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#unauthorized","name":"Unauthorized","description":"Refused by the gateway’s auth check. The request spent a rate-limit token and then failed authentication. A rising rate here with steady traffic usually means bad credentials in a client, or an attack, rather than overload.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#bulkhead-full","name":"Bulkhead full","description":"Refused because the concurrency pool was occupied. Every allowed call to the dependency was already in flight, usually because that dependency slowed down. This failure is protection: the alternative is queueing behind a sick service.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#acquire-timeout","name":"Acquire timeout","description":"A request waited too long for a connection slot. The downstream calls still hold every slot, so this request never got to start one. Shortening downstream work, adding slots, or reducing retry pressure can clear it.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#deprioritized","name":"Deprioritized","description":"Dropped by a load shedder protecting higher priority. The token bucket was into its reserve, so low-priority traffic was refused first. If high-priority traffic is being dropped too, the protection itself is exhausted.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"},{"@type":"DefinedTerm","@id":"https://breakscale.vercel.app/glossary#region-down","name":"Region down","description":"Lost during a failover between regions. The active region failed and traffic has not landed on the next one yet. Failover takes time, and requests arriving in that gap have nowhere to go. Failover is never truly free.","inDefinedTermSet":"https://breakscale.vercel.app/glossary"}]}
+    </script>
+
+    <style>
+      /* Inlined rather than linked: this page is one request, and a
+         reference nobody has to wait for is the whole point. */
+      :root {
+        color-scheme: light dark;
+        --bg: #faf7f3;
+        --surface: #fffdfa;
+        --text: #1e242e;
+        --dim: #525862;
+        --line: #e8e2da;
+        --accent: #325cbd;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #16151a;
+          --surface: #1d1c22;
+          --text: #eceaf2;
+          --dim: #a8a5b4;
+          --line: #302f38;
+          --accent: #6f9bf0;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 2.5rem 1.25rem 4rem;
+        background: var(--bg);
+        color: var(--text);
+        font: 16px/1.65 ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+          Roboto, sans-serif;
+      }
+      main { max-width: 46rem; margin: 0 auto; }
+      h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 .5rem; }
+      .lede { color: var(--dim); margin: 0 0 1.5rem; }
+      nav { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: 2.5rem; }
+      nav a, .see a { color: var(--accent); }
+      h2 {
+        font-size: 1.15rem;
+        margin: 2.5rem 0 .75rem;
+        padding-bottom: .4rem;
+        border-bottom: 1px solid var(--line);
+      }
+      dl { margin: 0; }
+      .entry {
+        padding: 1rem 0;
+        border-bottom: 1px solid var(--line);
+        scroll-margin-top: 1rem;
+      }
+      dt { font-weight: 600; margin-bottom: .25rem; }
+      dd { margin: 0; }
+      .short { margin: 0 0 .4rem; }
+      .why, .see { margin: 0 0 .4rem; color: var(--dim); font-size: .95rem; }
+      footer { margin-top: 3rem; color: var(--dim); font-size: .95rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>System design glossary</h1>
+      <p class="lede">
+        120 terms used in distributed systems, each explained in
+        plain language with why it matters. From
+        <a href="/">Breakscale</a>, a simulator where you build a system, load
+        it until it breaks, and watch why.
+      </p>
+
+      <nav aria-label="Categories">
+        <a href="#cat-latency">Latency</a>
+        <a href="#cat-throughput">Throughput</a>
+        <a href="#cat-failure">Failures</a>
+        <a href="#cat-capacity">Capacity</a>
+        <a href="#cat-component">Components</a>
+        <a href="#cat-unit">Units</a>
+      </nav>
+
+    <section aria-labelledby="cat-latency">
+      <h2 id="cat-latency">Latency</h2>
+      <dl>
+      <div class="entry" id="latency">
+        <dt>Latency</dt>
+        <dd>
+          <p class="short">How long one request takes from start to finish</p>
+          <p class="why">Measured here at the client, so it includes every hop, every queue and every retry along the way. It is the number your users actually feel.</p>
+        <p class="see">See also: <a href="#p50">p50</a>, <a href="#p99">p99</a>, <a href="#queue-time">Queue time</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="percentile">
+        <dt>Percentile</dt>
+        <dd>
+          <p class="short">A ranking, not an average</p>
+          <p class="why">Sort every request by how long it took. The 50th percentile is the one in the middle, the 99th is near the slow end. Percentiles are used instead of averages because one very slow request barely moves an average but is a real person waiting.</p>
+        <p class="see">See also: <a href="#p50">p50</a>, <a href="#p95">p95</a>, <a href="#p99">p99</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="p50">
+        <dt>p50</dt>
+        <dd>
+          <p class="short">The typical request: half were faster, half slower</p>
+          <p class="why">Also called the median. It tells you what a normal experience looks like, but it deliberately ignores the worst half, so a healthy p50 can hide serious problems.</p>
+        <p class="see">See also: <a href="#p99">p99</a>, <a href="#percentile">Percentile</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="p95">
+        <dt>p95</dt>
+        <dd>
+          <p class="short">The slowest 1 in 20 requests</p>
+          <p class="why">Sits between the typical case and the worst case. Useful for spotting trouble building before it shows up in p99.</p>
+        <p class="see">See also: <a href="#p50">p50</a>, <a href="#p99">p99</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="p99">
+        <dt>p99</dt>
+        <dd>
+          <p class="short">The slowest 1 in 100 requests</p>
+          <p class="why">The number to watch. It is where overload shows up first: p50 can look perfectly fine while p99 climbs, because queues punish the unlucky requests long before they slow down the typical one. On a busy page made of many requests, almost every user hits their p99 somewhere.</p>
+        <p class="see">See also: <a href="#p50">p50</a>, <a href="#utilisation">Utilisation</a>, <a href="#queue-time">Queue time</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="queue-time">
+        <dt>Queue time</dt>
+        <dd>
+          <p class="short">Time spent waiting for a free slot, not being worked on</p>
+          <p class="why">A request that takes 200ms might have been served in 5ms and queued for 195. Under load, most latency is waiting rather than working, which is why adding capacity helps more than making the work itself faster.</p>
+        <p class="see">See also: <a href="#latency">Latency</a>, <a href="#utilisation">Utilisation</a>, <a href="#backlog">Backlog</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="cold-start">
+        <dt>Cold start</dt>
+        <dd>
+          <p class="short">The extra delay when no warm instance is free</p>
+          <p class="why">The platform must provision and boot an instance before your function even runs. Short keep-warm times and bursty traffic are the recipe for a high cold-start rate.</p>
+        <p class="see">See also: <a href="#lambda">Serverless function</a>, <a href="#latency">Latency</a></p>
+        </dd>
+      </div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="cat-throughput">
+      <h2 id="cat-throughput">Throughput</h2>
+      <dl>
+      <div class="entry" id="throughput">
+        <dt>Throughput</dt>
+        <dd>
+          <p class="short">Requests finished per second</p>
+          <p class="why">Work actually completed, as opposed to work arriving. Once a system is saturated, throughput flattens out no matter how much more traffic you send: that flat line is the system telling you its real limit.</p>
+        <p class="see">See also: <a href="#rps">RPS</a>, <a href="#goodput">Goodput</a>, <a href="#offered">Offered</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="offered">
+        <dt>Offered</dt>
+        <dd>
+          <p class="short">Traffic arriving, whether or not it succeeds</p>
+          <p class="why">Compare it with goodput. The gap between the two lines is the traffic your system is failing to serve.</p>
+        <p class="see">See also: <a href="#goodput">Goodput</a>, <a href="#dropped">Lost</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="goodput">
+        <dt>Goodput</dt>
+        <dd>
+          <p class="short">Requests that actually succeeded, per second</p>
+          <p class="why">The only throughput number that counts, because a fast error is still an error. A system can look busy while its goodput is zero, which is exactly what a retry storm looks like.</p>
+        <p class="see">See also: <a href="#throughput">Throughput</a>, <a href="#offered">Offered</a>, <a href="#dropped">Lost</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="traffic-source">
+        <dt>Traffic source</dt>
+        <dd>
+          <p class="short">One group of users, drawn as a client, and what it sends</p>
+          <p class="why">The system numbers average every group together, so checkout users failing badly can hide inside a small overall error rate while browsers are fine. Watching each source on its own shows who is actually hurting, and following that source on the canvas shows where.</p>
+        <p class="see">See also: <a href="#goodput">Goodput</a>, <a href="#error-rate">Error rate</a>, <a href="#p99">p99</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="traffic-shape">
+        <dt>Traffic shape</dt>
+        <dd>
+          <p class="short">How a client’s load is spread out over time</p>
+          <p class="why">Two systems can see the same requests per second and fare very differently, because one gets them evenly and the other in a rush. Size for the shape you will actually see, not only the average.</p>
+        <p class="see">See also: <a href="#bursty-traffic">Bursty traffic</a>, <a href="#thundering-herd">Thundering herd</a>, <a href="#offered">Offered</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="bursty-traffic">
+        <dt>Bursty traffic</dt>
+        <dd>
+          <p class="short">Requests arriving in clumps instead of one at a time</p>
+          <p class="why">The average looks fine, but each clump lands on a queue all at once, so the slowest requests wait much longer. Extra capacity or a longer queue absorbs clumps; the average rate alone will not tell you that you need it.</p>
+        <p class="see">See also: <a href="#traffic-shape">Traffic shape</a>, <a href="#queue-time">Queue time</a>, <a href="#p99">p99</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="fan-out">
+        <dt>Fan-out</dt>
+        <dd>
+          <p class="short">How many deliveries one publish becomes</p>
+          <p class="why">Total load downstream is the publish rate multiplied by the fan-out. Adding a subscriber silently adds a whole copy of the traffic, which is the easiest way to grow load without noticing.</p>
+        <p class="see">See also: <a href="#pubsub">Pub/sub topic</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="origin-fetch">
+        <dt>Origin fetch</dt>
+        <dd>
+          <p class="short">A CDN miss travelling to your servers</p>
+          <p class="why">The origin fetch rate is the load that actually reaches you; offered minus that is what the CDN absorbed. Small drops in hit rate multiply this number quickly.</p>
+        <p class="see">See also: <a href="#cdn">CDN</a>, <a href="#hit-rate">Hit rate</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="rendition">
+        <dt>Rendition</dt>
+        <dd>
+          <p class="short">One output quality produced from one source file</p>
+          <p class="why">An encode job produces the whole quality ladder: several output files per input. Storage behind the farm therefore sees the job rate multiplied by the ladder size, and that write amplification, not the upload rate, is what you size the store for.</p>
+        <p class="see">See also: <a href="#transcoder">Transcoder</a>, <a href="#objectstore">Object store</a></p>
+        </dd>
+      </div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="cat-failure">
+      <h2 id="cat-failure">Failures</h2>
+      <dl>
+      <div class="entry" id="thundering-herd">
+        <dt>Thundering herd</dt>
+        <dd>
+          <p class="short">Many callers hitting a system at the very same moment</p>
+          <p class="why">It happens when a popular cache entry expires, a service comes back after a deploy, or every client wakes on the same timer. The average rate can look fine, but no queue can take everyone at once, so many of them fail. Spreading them out with jitter is the usual fix.</p>
+        <p class="see">See also: <a href="#jitter">Jitter</a>, <a href="#queue-limit">Queue limit</a>, <a href="#retry-storm">Retry storm</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="jitter">
+        <dt>Jitter</dt>
+        <dd>
+          <p class="short">A small random delay that stops callers acting in lockstep</p>
+          <p class="why">If every client retries, reconnects or refreshes at exactly the same moment, they arrive as a herd. Adding a random wait to each one spreads the same work over a window the system can absorb.</p>
+        <p class="see">See also: <a href="#thundering-herd">Thundering herd</a>, <a href="#retry">Retry</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="dropped">
+        <dt>Lost</dt>
+        <dd>
+          <p class="short">Requests that arrived but did not succeed</p>
+          <p class="why">The gap between offered and goodput. Some were shed on purpose to protect the system, some timed out, some hit errors. The failure breakdown tells you which.</p>
+        <p class="see">See also: <a href="#shed">Turned away</a>, <a href="#timeout">Timeout</a>, <a href="#error-rate">Error rate</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="error-rate">
+        <dt>Error rate</dt>
+        <dd>
+          <p class="short">The share of requests that failed</p>
+          <p class="why">Counts every kind of failure together. Watch it alongside latency: a system that sheds load keeps latency low and error rate high, while one that queues everything does the opposite.</p>
+        <p class="see">See also: <a href="#dropped">Lost</a>, <a href="#shed">Turned away</a>, <a href="#timeout">Timeout</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="shed">
+        <dt>Turned away</dt>
+        <dd>
+          <p class="short">Refused at once: every slot busy and the line full</p>
+          <p class="why">A deliberate defence, not a malfunction. Refusing a request instantly is far cheaper than accepting it, making it wait, and failing anyway, and it keeps the system responsive for everyone else.</p>
+        <p class="see">See also: <a href="#queue-limit">Queue limit</a>, <a href="#rate-limiter">Rate limiter</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="timeout">
+        <dt>Timeout</dt>
+        <dd>
+          <p class="short">The caller gave up waiting</p>
+          <p class="why">The work usually carries on downstream even though nobody is waiting for the answer any more, so the capacity is spent for nothing. That is what makes retry storms so destructive.</p>
+        <p class="see">See also: <a href="#retry">Retry</a>, <a href="#retry-storm">Retry storm</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="retry">
+        <dt>Retry</dt>
+        <dd>
+          <p class="short">Automatically asking again after a failure</p>
+          <p class="why">Helpful when failures are rare and random. Harmful when the system is already overloaded, because retries add load exactly when there is least to spare.</p>
+        <p class="see">See also: <a href="#retry-storm">Retry storm</a>, <a href="#timeout">Timeout</a>, <a href="#breaker">Circuit breaker</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="retry-storm">
+        <dt>Retry storm</dt>
+        <dd>
+          <p class="short">Retries multiplying the overload that caused them</p>
+          <p class="why">A slow service causes timeouts, timeouts cause retries, retries add load, which makes it slower still. Systems can collapse to zero goodput this way while looking fully busy.</p>
+        <p class="see">See also: <a href="#retry">Retry</a>, <a href="#timeout">Timeout</a>, <a href="#breaker">Circuit breaker</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="at-most-once">
+        <dt>At most once</dt>
+        <dd>
+          <p class="short">Something that happens once or not at all, never twice</p>
+          <p class="why">A retry after a timeout can charge a card twice, because the first try may still finish after the caller stopped waiting. Payments have to hold this rule even when everything around them is slow.</p>
+        <p class="see">See also: <a href="#idempotency-key">Idempotency key</a>, <a href="#retry">Retry</a>, <a href="#timeout">Timeout</a>, <a href="#duplicate-delivery">Duplicate delivery</a>, <a href="#process-pause">Process pause</a>, <a href="#one-way-partition">One-way partition</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="idempotency-key">
+        <dt>Idempotency key</dt>
+        <dd>
+          <p class="short">A label on a request that lets a server spot a repeat</p>
+          <p class="why">The client picks it once and sends the same one on every retry. The server remembers each key whose call succeeded, so a retry gets that answer back instead of charging again. A key whose call failed is forgotten so the retry can do the work, so keep the keys where the card is charged. A part in front of it forgets a call that charged and then failed on the way back, and the retry charges again.</p>
+        <p class="see">See also: <a href="#at-most-once">At most once</a>, <a href="#retry">Retry</a>, <a href="#duplicate-delivery">Duplicate delivery</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="duplicate-delivery">
+        <dt>Duplicate delivery</dt>
+        <dd>
+          <p class="short">The network hands the same request over twice</p>
+          <p class="why">A link that resends what it thinks was lost can deliver one request twice, with no retry anywhere in your code. The second copy does the work again, so a payment is charged twice unless the part that charges spots the repeat by its idempotency key.</p>
+        <p class="see">See also: <a href="#at-most-once">At most once</a>, <a href="#idempotency-key">Idempotency key</a>, <a href="#packet-loss">Packet loss</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="process-pause">
+        <dt>Process pause</dt>
+        <dd>
+          <p class="short">A process that stops for a moment and then carries on</p>
+          <p class="why">A long garbage collection, or a machine that is briefly starved, can freeze a server for seconds without crashing it. Its callers cannot tell it apart from a dead one, so their timeouts fire and they send the request again. When it wakes up it finishes the first try too, and a payment is charged twice unless the part that charges checks the idempotency key.</p>
+        <p class="see">See also: <a href="#timeout">Timeout</a>, <a href="#retry">Retry</a>, <a href="#at-most-once">At most once</a>, <a href="#idempotency-key">Idempotency key</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="one-way-partition">
+        <dt>One-way partition</dt>
+        <dd>
+          <p class="short">Requests get through, answers do not</p>
+          <p class="why">A link can fail in one direction only. The far end gets the request and does the work, but the answer never comes back, so the caller only learns anything when its timeout gives up. A retry then does the work a second time. A caller with no timeout waits for good.</p>
+        <p class="see">See also: <a href="#timeout">Timeout</a>, <a href="#retry">Retry</a>, <a href="#at-most-once">At most once</a>, <a href="#duplicate-delivery">Duplicate delivery</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="acknowledged-write">
+        <dt>Acknowledged write</dt>
+        <dd>
+          <p class="short">A write the caller was told was saved</p>
+          <p class="why">Once you tell a user their change is saved, losing it is a broken promise, not a slow request. Where the system says saved decides what a crash can take away.</p>
+        <p class="see">See also: <a href="#lost-write">Lost write</a>, <a href="#writebehind">Write-behind cache</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="lost-write">
+        <dt>Lost write</dt>
+        <dd>
+          <p class="short">An acknowledged write that never reached storage</p>
+          <p class="why">A write-behind cache says saved before it saves, and so does a database that puts writes on disk after it answers, so a crash in between loses work the user thinks is safe. Nothing on screen fails when it happens, which is why it has to be checked.</p>
+        <p class="see">See also: <a href="#acknowledged-write">Acknowledged write</a>, <a href="#writebehind">Write-behind cache</a>, <a href="#dirty-write">Dirty write</a>, <a href="#durability">Durability</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="durability">
+        <dt>Durability</dt>
+        <dd>
+          <p class="short">Whether a saved write survives a crash</p>
+          <p class="why">A database can answer as soon as a write is in memory and put it on disk a moment later. That is quicker to answer, but a crash or restart in that moment loses writes the user was told were saved. Writing to disk before answering closes the gap.</p>
+        <p class="see">See also: <a href="#acknowledged-write">Acknowledged write</a>, <a href="#lost-write">Lost write</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="read-your-writes">
+        <dt>Read your writes</dt>
+        <dd>
+          <p class="short">After you save something, your next read shows it</p>
+          <p class="why">A replica that is behind can show you the old version of what you just changed, which looks to the user like the save did not work. One fix is to send a read to the primary while the replicas are behind on that record. The primary has every write, and it takes on that extra work.</p>
+        <p class="see">See also: <a href="#stale-read">Stale read</a>, <a href="#replication-lag">Replication lag</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="dead-letter">
+        <dt>Dead letter</dt>
+        <dd>
+          <p class="short">A message that failed every delivery attempt</p>
+          <p class="why">It is parked on a shelf instead of vanishing, so failures stay countable and replayable. A growing dead letter count means something downstream is persistently broken, not just slow.</p>
+        <p class="see">See also: <a href="#retryqueue">Retry queue</a>, <a href="#redelivery">Redelivery</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="redelivery">
+        <dt>Redelivery</dt>
+        <dd>
+          <p class="short">A failed delivery being tried again</p>
+          <p class="why">It rises before dead letters do, so it is your early warning. Redeliveries also add load exactly when the downstream is already struggling, which is the retry trade-off in miniature.</p>
+        <p class="see">See also: <a href="#retry">Retry</a>, <a href="#dead-letter">Dead letter</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="dirty-write">
+        <dt>Dirty write</dt>
+        <dd>
+          <p class="short">A write acknowledged but not yet saved to the store</p>
+          <p class="why">Every dirty write is data the caller believes is safe. A crash of the buffer loses all of them at once, after they were confirmed, which is why the count is worth watching.</p>
+        <p class="see">See also: <a href="#writebehind">Write-behind cache</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="stale-search">
+        <dt>Stale search</dt>
+        <dd>
+          <p class="short">A search answered from the old index</p>
+          <p class="why">A write only becomes searchable after the refresh delay, so a search inside that window cannot see it. The stale rate rises with the delay and with write volume.</p>
+        <p class="see">See also: <a href="#searchindex">Search index</a>, <a href="#stale-read">Stale read</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="no-route">
+        <dt>No route</dt>
+        <dd>
+          <p class="short">The request had nowhere to go</p>
+          <p class="why">A component tried to pass work downstream but nothing was wired to it. Usually a gap in the diagram rather than a capacity problem: check the component has an outgoing connection.</p>
+        <p class="see">See also: <a href="#dropped">Lost</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="depth-limit">
+        <dt>Went round in a loop</dt>
+        <dd>
+          <p class="short">The request kept coming back round, so it was stopped</p>
+          <p class="why">A safety net for loops. If your components are wired in a circle, a request would travel forever, so it is stopped after 32 hops. A loop with more than one way back makes more calls on every lap, so a request there is also stopped once it has made 256 calls into the loop. Seeing this means your design has a loop: follow the arrows and remove the one that leads back.</p>
+        <p class="see">See also: <a href="#no-route">No route</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="throttled">
+        <dt>Throttled</dt>
+        <dd>
+          <p class="short">Refused by a rate limiter</p>
+          <p class="why">The limiter had no tokens left, so the request was turned away instantly rather than being allowed to pile up. Deliberate protection, not a malfunction.</p>
+        <p class="see">See also: <a href="#rate-limiter">Rate limiter</a>, <a href="#shed">Turned away</a>, <a href="#burst">Burst</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="rejected">
+        <dt>Refused (circuit open)</dt>
+        <dd>
+          <p class="short">Refused by an open circuit breaker</p>
+          <p class="why">The breaker had already decided the dependency was unhealthy, so it failed immediately without calling it. This is the breaker doing its job: the dependency gets quiet time to recover.</p>
+        <p class="see">See also: <a href="#breaker">Circuit breaker</a>, <a href="#retry-storm">Retry storm</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="crashed">
+        <dt>Crashed</dt>
+        <dd>
+          <p class="short">The component is down</p>
+          <p class="why">Something you knocked over deliberately, or a fault that was injected. Requests that were in flight are lost and new ones fail immediately until it comes back.</p>
+        <p class="see">See also: <a href="#dropped">Lost</a>, <a href="#region">Region</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="partitioned">
+        <dt>Partitioned</dt>
+        <dd>
+          <p class="short">The connection between two components is cut</p>
+          <p class="why">Both components are running fine, but they cannot reach each other. Network partitions are the failure people forget to plan for, because nothing looks broken from either side on its own.</p>
+        <p class="see">See also: <a href="#crashed">Crashed</a>, <a href="#region">Region</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="packet-loss">
+        <dt>Packet loss</dt>
+        <dd>
+          <p class="short">The connection loses some of the requests sent across it</p>
+          <p class="why">Both components are running and the connection is up, but a share of what crosses it never arrives. Retries hide a little loss well, because each try gets a fresh chance, but every retry is extra load on the caller.</p>
+        <p class="see">See also: <a href="#partitioned">Partitioned</a>, <a href="#retry-storm">Retry storm</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="conn-refused">
+        <dt>Connection refused</dt>
+        <dd>
+          <p class="short">Turned away because every connection slot was held</p>
+          <p class="why">The gateway was full of live connections, not busy with requests. More slots, shorter connection lifetimes, or fewer connections are the levers that help.</p>
+        <p class="see">See also: <a href="#websocket">WebSocket gateway</a>, <a href="#connection-slot">Connection slot</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="unauthorized">
+        <dt>Unauthorized</dt>
+        <dd>
+          <p class="short">Refused by the gateway’s auth check</p>
+          <p class="why">The request spent a rate-limit token and then failed authentication. A rising rate here with steady traffic usually means bad credentials in a client, or an attack, rather than overload.</p>
+        <p class="see">See also: <a href="#apigateway">API gateway</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="bulkhead-full">
+        <dt>Bulkhead full</dt>
+        <dd>
+          <p class="short">Refused because the concurrency pool was occupied</p>
+          <p class="why">Every allowed call to the dependency was already in flight, usually because that dependency slowed down. This failure is protection: the alternative is queueing behind a sick service.</p>
+        <p class="see">See also: <a href="#bulkhead">Bulkhead</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="acquire-timeout">
+        <dt>Acquire timeout</dt>
+        <dd>
+          <p class="short">A request waited too long for a connection slot</p>
+          <p class="why">The downstream calls still hold every slot, so this request never got to start one. Shortening downstream work, adding slots, or reducing retry pressure can clear it.</p>
+        <p class="see">See also: <a href="#bulkhead">Bulkhead</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="deprioritized">
+        <dt>Deprioritized</dt>
+        <dd>
+          <p class="short">Dropped by a load shedder protecting higher priority</p>
+          <p class="why">The token bucket was into its reserve, so low-priority traffic was refused first. If high-priority traffic is being dropped too, the protection itself is exhausted.</p>
+        <p class="see">See also: <a href="#loadshedder">Load shedder</a>, <a href="#shed">Turned away</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="region-down">
+        <dt>Region down</dt>
+        <dd>
+          <p class="short">Lost during a failover between regions</p>
+          <p class="why">The active region failed and traffic has not landed on the next one yet. Failover takes time, and requests arriving in that gap have nowhere to go. Failover is never truly free.</p>
+        <p class="see">See also: <a href="#region">Region</a>, <a href="#crashed">Crashed</a></p>
+        </dd>
+      </div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="cat-capacity">
+      <h2 id="cat-capacity">Capacity</h2>
+      <dl>
+      <div class="entry" id="utilisation">
+        <dt>Utilisation</dt>
+        <dd>
+          <p class="short">How much of a component’s capacity is in use</p>
+          <p class="why">The single best early warning. Waiting time rises gently up to about 70%, then sharply, and becomes unbounded as it approaches 100%. A component at 95% is not &quot;nearly fine&quot;. It is about to fall over.</p>
+        <p class="see">See also: <a href="#capacity">Slots</a>, <a href="#p99">p99</a>, <a href="#queue-time">Queue time</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="capacity">
+        <dt>Slots</dt>
+        <dd>
+          <p class="short">How many requests a component can work on at once</p>
+          <p class="why">Think of it as the number of checkout tills open; each one is a slot. Anything beyond that waits in line. Capacity times (1000 ÷ service time) gives the most requests per second a component can possibly handle.</p>
+        <p class="see">See also: <a href="#service-time">Service time</a>, <a href="#utilisation">Utilisation</a>, <a href="#instances">Instances</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="service-time">
+        <dt>Service time</dt>
+        <dd>
+          <p class="short">How long the component takes to do the work itself</p>
+          <p class="why">Excludes any queueing. It is the best case for that component: a request can never be faster than this, and under load it will be much slower.</p>
+        <p class="see">See also: <a href="#capacity">Slots</a>, <a href="#queue-time">Queue time</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="backlog">
+        <dt>Backlog</dt>
+        <dd>
+          <p class="short">Work piled up waiting to be processed</p>
+          <p class="why">A backlog that keeps growing means arrivals are outpacing the workers, and it will never recover on its own. A backlog that spikes and drains is a system absorbing a burst, which is what queues are for.</p>
+        <p class="see">See also: <a href="#queue-limit">Queue limit</a>, <a href="#queue-time">Queue time</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="queue-limit">
+        <dt>Queue limit</dt>
+        <dd>
+          <p class="short">The longest the waiting line is allowed to get</p>
+          <p class="why">Once it is full, new requests are shed instead of queued. Setting it is a real trade-off: a long queue absorbs bursts but makes waits longer, while a short one fails fast and stays responsive.</p>
+        <p class="see">See also: <a href="#backlog">Backlog</a>, <a href="#shed">Turned away</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="instances">
+        <dt>Instances</dt>
+        <dd>
+          <p class="short">How many copies of a component are running</p>
+          <p class="why">Scaling out means running more copies. Doubling instances roughly doubles the work you can do, right up until a shared dependency further down becomes the new bottleneck.</p>
+        <p class="see">See also: <a href="#capacity">Slots</a>, <a href="#autoscaler">Autoscaler</a>, <a href="#bottleneck">Bottleneck</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="bottleneck">
+        <dt>Bottleneck</dt>
+        <dd>
+          <p class="short">The one component that limits the whole system</p>
+          <p class="why">A system is only as fast as its narrowest point. Adding capacity anywhere else changes nothing, which is why finding the bottleneck matters more than optimising everything.</p>
+        <p class="see">See also: <a href="#utilisation">Utilisation</a>, <a href="#instances">Instances</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="waiting-on-calls">
+        <dt>Waiting on its calls</dt>
+        <dd>
+          <p class="short">Slots held while a request waits on a component it called</p>
+          <p class="why">A server that calls a database keeps the request’s slot for the whole time it waits for the answer, even though it is doing no work. That is how a server can look barely busy with every slot taken: the slow part is further down, and its wait is being held here.</p>
+        <p class="see">See also: <a href="#backpressure">Backpressure</a>, <a href="#capacity">Slots</a>, <a href="#bottleneck">Bottleneck</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="backpressure">
+        <dt>Backpressure</dt>
+        <dd>
+          <p class="short">A slow part pushing its wait back onto whoever calls it</p>
+          <p class="why">When one component falls behind, everything that calls it waits longer and holds its slots longer, so the callers fill up too, all the way back to your users. The part that looks full is often not the cause. Follow the slots waiting on calls down the chain until you reach the part busy doing real work.</p>
+        <p class="see">See also: <a href="#waiting-on-calls">Waiting on its calls</a>, <a href="#bottleneck">Bottleneck</a>, <a href="#queue">Queue</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="service-cv">
+        <dt>How uneven the work is</dt>
+        <dd>
+          <p class="short">Whether every request costs the same, or some cost far more</p>
+          <p class="why">A component where every request takes exactly 20ms behaves very differently from one averaging 20ms with occasional 200ms outliers. Unevenness alone makes queues form and pushes up the slowest requests, even with the average unchanged.</p>
+        <p class="see">See also: <a href="#service-time">Service time</a>, <a href="#p99">p99</a>, <a href="#queue-time">Queue time</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="headroom">
+        <dt>Can keep up with</dt>
+        <dd>
+          <p class="short">How many times the arriving traffic this could take</p>
+          <p class="why">The ceiling divided by what is actually arriving. Above 1× it is keeping up, below 1× it cannot, and the component with the smallest number is your bottleneck. This is the fastest way to find one without reading a chart.</p>
+        <p class="see">See also: <a href="#bottleneck">Bottleneck</a>, <a href="#capacity">Slots</a>, <a href="#utilisation">Utilisation</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="read-fraction">
+        <dt>Read share</dt>
+        <dd>
+          <p class="short">How much of the traffic reads rather than writes</p>
+          <p class="why">It decides how much a replica can help. At 95% reads, adding replicas scales almost everything; at 50%, half the traffic still lands on the one primary no matter how many replicas you add.</p>
+        <p class="see">See also: <a href="#read-replica">Read replica</a>, <a href="#database">Database</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="target-util">
+        <dt>Utilisation target</dt>
+        <dd>
+          <p class="short">The busyness an autoscaler tries to hold a component at</p>
+          <p class="why">Set it low and you pay for idle capacity; set it high and there is no slack left to absorb a spike while new capacity boots. Around 60 to 70% is the usual compromise, and that is not a coincidence: past 70% waiting time climbs sharply.</p>
+        <p class="see">See also: <a href="#autoscaler">Autoscaler</a>, <a href="#utilisation">Utilisation</a>, <a href="#warmup">Warm-up</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="partitions">
+        <dt>Partitions</dt>
+        <dd>
+          <p class="short">The independent lanes a log is split into</p>
+          <p class="why">A consumer group takes one message per partition at a time, so partition count, not consumer count, caps how fast a group can drain. Adding consumers beyond the partition count does nothing at all.</p>
+        <p class="see">See also: <a href="#streambroker">Stream broker</a>, <a href="#consumer-lag">Consumer lag</a>, <a href="#shard">Shard</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="consumer-lag">
+        <dt>Consumer lag</dt>
+        <dd>
+          <p class="short">How far behind the head of the log a group is</p>
+          <p class="why">It grows while a group’s consumers are slower than the producers and drains when they catch up. Lag that keeps growing will eventually cross the retention limit, and then messages are lost to that group.</p>
+        <p class="see">See also: <a href="#streambroker">Stream broker</a>, <a href="#retention">Retention</a>, <a href="#backlog">Backlog</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="retention">
+        <dt>Retention</dt>
+        <dd>
+          <p class="short">How far back a log keeps messages</p>
+          <p class="why">A consumer group that falls further behind than the retention limit skips ahead, and the skipped messages are gone for it. The producer never notices; only the lagging group pays.</p>
+        <p class="see">See also: <a href="#consumer-lag">Consumer lag</a>, <a href="#streambroker">Stream broker</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="tokens">
+        <dt>Tokens</dt>
+        <dd>
+          <p class="short">The spendable budget inside a rate limiter’s bucket</p>
+          <p class="why">One token is spent per admitted request and the bucket refills at the configured rate. An empty bucket is a limiter working hard: everything beyond the refill rate is being refused.</p>
+        <p class="see">See also: <a href="#rate-limiter">Rate limiter</a>, <a href="#burst">Burst</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="connection-slot">
+        <dt>Connection slot</dt>
+        <dd>
+          <p class="short">Room for one held connection on a gateway</p>
+          <p class="why">A connection occupies its slot for its whole lifetime, not just while data flows. Held connections settle at connect rate times lifetime, so lifetime matters as much as traffic.</p>
+        <p class="see">See also: <a href="#websocket">WebSocket gateway</a>, <a href="#capacity">Slots</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="range-query">
+        <dt>Range query</dt>
+        <dd>
+          <p class="short">A query that scans many points at once</p>
+          <p class="why">It costs hundreds of appends worth of work, so a small share of range queries can dominate a store sized for pure ingest. Watch the mix, not just the total rate.</p>
+        <p class="see">See also: <a href="#timeseriesdb">Time-series database</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="traversal-depth">
+        <dt>Traversal depth</dt>
+        <dd>
+          <p class="short">How many hops a graph query walks</p>
+          <p class="why">Every extra hop multiplies the edges visited by about three. Depth 3 costs roughly nine times depth 1, which is why deep traversals get expensive so fast.</p>
+        <p class="see">See also: <a href="#graphdb">Graph database</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="recall">
+        <dt>Recall</dt>
+        <dd>
+          <p class="short">How close to perfect a similarity search must be</p>
+          <p class="why">Cost scales with one over one minus recall: the last percent costs more than everything before it. Trading a little recall buys a lot of latency back.</p>
+        <p class="see">See also: <a href="#vectordb">Vector database</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="edge-share">
+        <dt>Edge share</dt>
+        <dd>
+          <p class="short">The fraction of requests answered at the edge</p>
+          <p class="why">It is a property of your code, not your traffic: raising it is engineering work, not luck. Everything outside the share pays the full trip to the origin.</p>
+        <p class="see">See also: <a href="#edgecompute">Edge compute</a>, <a href="#cdn">CDN</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="lock-contention">
+        <dt>Lock contention</dt>
+        <dd>
+          <p class="short">Writes waiting for other writes to finish</p>
+          <p class="why">A database protects shared data with locks, so each write entering service waits on the writes already holding them. The wait grows with concurrent writers, not with fleet size; adding instances speeds up reads and does nothing here. When lock wait dominates, the fixes are fewer or faster writes, read replicas, or sharding the data itself.</p>
+        <p class="see">See also: <a href="#database">Database</a>, <a href="#read-replica">Read replica</a>, <a href="#shard">Shard</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="prefix-ceiling">
+        <dt>Prefix ceiling</dt>
+        <dd>
+          <p class="short">A blob store limit that applies per prefix, not store-wide</p>
+          <p class="why">Object storage partitions by key prefix, and each prefix sustains only so many requests per second. A hot prefix gets refused with a slowdown while the rest of the store idles, so the fix is spreading your keys, not buying capacity. This is the S3 503 SlowDown.</p>
+        <p class="see">See also: <a href="#objectstore">Object store</a>, <a href="#throttled">Throttled</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="cpu-budget">
+        <dt>CPU budget</dt>
+        <dd>
+          <p class="short">The hard per-request execution limit of an edge runtime</p>
+          <p class="why">Edge platforms kill a request whose code runs past the budget and your traffic falls through to the origin anyway. Push heavier logic outward and the budget starts eating the very share you were trying to answer at the edge, so the measured at-edge share is the honest number, not the share your code claims.</p>
+        <p class="see">See also: <a href="#edgecompute">Edge compute</a>, <a href="#edge-share">Edge share</a></p>
+        </dd>
+      </div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="cat-component">
+      <h2 id="cat-component">Components</h2>
+      <dl>
+      <div class="entry" id="load-balancer">
+        <dt>Load balancer</dt>
+        <dd>
+          <p class="short">Spreads incoming requests across several servers</p>
+          <p class="why">Lets you scale out by adding servers. It does not create capacity, though. If every server talks to the same database, that database is still the bottleneck.</p>
+        <p class="see">See also: <a href="#bottleneck">Bottleneck</a>, <a href="#instances">Instances</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="cache">
+        <dt>Cache</dt>
+        <dd>
+          <p class="short">Remembers recent answers so the work is not repeated</p>
+          <p class="why">A hit is answered immediately; a miss costs a full trip to whatever is behind it. For one cache, at 90% the database sees a tenth of the traffic. By default each cache rolls that chance independently, so stacking two 80% caches leaves about 4% of traffic for whatever is behind them. Turn on remembering keys and it holds real keys instead: the second cache then only sees what the first could not keep, and hits far less.</p>
+        <p class="see">See also: <a href="#hit-rate">Hit rate</a>, <a href="#cdn">CDN</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="hit-rate">
+        <dt>Hit rate</dt>
+        <dd>
+          <p class="short">The share of requests a cache can answer by itself</p>
+          <p class="why">Small changes here have outsized effects. Going from 90% to 80% hit rate on one cache does not add 10% more database load: it doubles it. With the hit rate set, each hop rolls independently, so chaining caches multiplies miss chances. A cache that remembers its keys measures its hit rate instead: it hits more when a few keys are hot and less when traffic is spread evenly.</p>
+        <p class="see">See also: <a href="#cache">Cache</a>, <a href="#cdn">CDN</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="cdn">
+        <dt>CDN</dt>
+        <dd>
+          <p class="short">A cache close to your users, in front of everything</p>
+          <p class="why">Serves the common requests before they ever reach your servers. The cheapest traffic to handle is traffic your system never sees. Its hit rate is rolled independently of every other cache on the path.</p>
+        <p class="see">See also: <a href="#cache">Cache</a>, <a href="#hit-rate">Hit rate</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="queue">
+        <dt>Queue</dt>
+        <dd>
+          <p class="short">Accepts work now so it can be done later</p>
+          <p class="why">The caller gets an answer immediately while the work is buffered for a worker. This is how a system absorbs a spike instead of collapsing under it, but only if the workers eventually catch up.</p>
+        <p class="see">See also: <a href="#worker">Worker</a>, <a href="#backlog">Backlog</a>, <a href="#async">Asynchronous</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="async">
+        <dt>Asynchronous</dt>
+        <dd>
+          <p class="short">Answering before the work is finished</p>
+          <p class="why">Keeps the user waiting only for an acknowledgement rather than the whole job. The trade-off is that the answer is a promise, and the work can still fail after you have replied.</p>
+        <p class="see">See also: <a href="#queue">Queue</a>, <a href="#worker">Worker</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="worker">
+        <dt>Worker</dt>
+        <dd>
+          <p class="short">Processes queued work in the background</p>
+          <p class="why">Workers set the drain rate. If they are slower than arrivals, the backlog grows without limit no matter how big the queue is.</p>
+        <p class="see">See also: <a href="#queue">Queue</a>, <a href="#backlog">Backlog</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="rate-limiter">
+        <dt>Rate limiter</dt>
+        <dd>
+          <p class="short">Caps how many requests are let through per second</p>
+          <p class="why">Protects what is behind it by refusing excess traffic cheaply and immediately. Errors go up, but latency stays flat and the service survives, which is often the better failure.</p>
+        <p class="see">See also: <a href="#shed">Turned away</a>, <a href="#burst">Burst</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="burst">
+        <dt>Burst</dt>
+        <dd>
+          <p class="short">How much traffic can arrive at once before limiting starts</p>
+          <p class="why">Lets a rate limiter absorb a short spike without punishing normal, uneven traffic. Real traffic arrives in clumps, not at a steady drip.</p>
+        <p class="see">See also: <a href="#rate-limiter">Rate limiter</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="breaker">
+        <dt>Circuit breaker</dt>
+        <dd>
+          <p class="short">Stops calling a dependency that is already failing</p>
+          <p class="why">When errors pass a threshold it opens and fails instantly without calling downstream, giving the struggling service room to recover. It then lets a few test requests through to check whether it is safe to resume.</p>
+        <p class="see">See also: <a href="#retry-storm">Retry storm</a>, <a href="#timeout">Timeout</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="autoscaler">
+        <dt>Autoscaler</dt>
+        <dd>
+          <p class="short">Adds and removes instances to track a utilisation target</p>
+          <p class="why">Watches a component and scales it to keep utilisation near a setpoint. New instances take time to start, so capacity always lags load. That is why a sharp spike still hurts even with autoscaling on.</p>
+        <p class="see">See also: <a href="#instances">Instances</a>, <a href="#utilisation">Utilisation</a>, <a href="#warmup">Warm-up</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="warmup">
+        <dt>Warm-up</dt>
+        <dd>
+          <p class="short">The delay before a new instance can serve traffic</p>
+          <p class="why">Machines boot, caches fill, connections open. Scaling up is never instant, and this gap is when the system is most likely to fail.</p>
+        <p class="see">See also: <a href="#autoscaler">Autoscaler</a>, <a href="#instances">Instances</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="shard">
+        <dt>Shard</dt>
+        <dd>
+          <p class="short">A slice of the data, held on its own partition</p>
+          <p class="why">Splitting data across shards multiplies capacity, as long as traffic spreads evenly. One popular key breaks that assumption: a single shard saturates while the rest sit idle, and the total looks healthy while users see failures.</p>
+        <p class="see">See also: <a href="#hot-key">Hot key</a>, <a href="#bottleneck">Bottleneck</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="hot-key">
+        <dt>Hot key</dt>
+        <dd>
+          <p class="short">One piece of data that far more requests want</p>
+          <p class="why">Defeats sharding, because a single key can only live on one shard. Average utilisation stays low while that one shard is on fire.</p>
+        <p class="see">See also: <a href="#shard">Shard</a>, <a href="#zipf">Zipf spread</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="zipf">
+        <dt>Zipf spread</dt>
+        <dd>
+          <p class="short">A few keys get most requests, a long tail gets the rest</p>
+          <p class="why">Real traffic looks like this: a few popular users, products or videos, and many rare ones. The average load can look fine while whatever owns the top key is full. This simulator has only 64 keys, so its tail is much shorter than a real one with millions.</p>
+        <p class="see">See also: <a href="#hot-key">Hot key</a>, <a href="#shard">Shard</a>, <a href="#ttl">TTL</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="ttl">
+        <dt>TTL</dt>
+        <dd>
+          <p class="short">How long a cached answer is kept before it is fetched again</p>
+          <p class="why">A short TTL keeps answers fresh but sends more reads to the store. When a hot key expires, every reader that misses it goes to the store at the same moment, and a cache that restarts empty does the same for every key at once. That rush is called a cache stampede.</p>
+        <p class="see">See also: <a href="#cache">Cache</a>, <a href="#hit-rate">Hit rate</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="read-replica">
+        <dt>Read replica</dt>
+        <dd>
+          <p class="short">A copy of the database that serves reads only</p>
+          <p class="why">Most workloads read far more than they write, so replicas scale the common case cheaply. The cost is that a replica can be slightly behind the primary.</p>
+        <p class="see">See also: <a href="#replication-lag">Replication lag</a>, <a href="#stale-read">Stale read</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="replication-lag">
+        <dt>Replication lag</dt>
+        <dd>
+          <p class="short">How far behind the primary a replica is</p>
+          <p class="why">A write takes time to reach the replicas. Read during that window and you get the old value, which is why a user can save a change and then not see it.</p>
+        <p class="see">See also: <a href="#read-replica">Read replica</a>, <a href="#stale-read">Stale read</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="stale-read">
+        <dt>Stale read</dt>
+        <dd>
+          <p class="short">Getting an out-of-date answer from a replica</p>
+          <p class="why">The visible cost of scaling reads. Usually harmless, occasionally serious. Showing a stale balance or an unsaved edit is how this becomes a real bug.</p>
+        <p class="see">See also: <a href="#replication-lag">Replication lag</a>, <a href="#read-replica">Read replica</a>, <a href="#read-your-writes">Read your writes</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="region">
+        <dt>Region</dt>
+        <dd>
+          <p class="short">A separate location your system runs in</p>
+          <p class="why">Running in more than one region means one can fail without taking everything down. Failover is not instant, though, and requests arriving mid-switch are still lost.</p>
+        <p class="see">See also: <a href="#bottleneck">Bottleneck</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="client">
+        <dt>Client</dt>
+        <dd>
+          <p class="short">Where the traffic comes from</p>
+          <p class="why">Stands in for your users. It is also where end-to-end latency is measured, so the numbers it reports are what a real person would actually experience, including every hop and retry along the way.</p>
+        <p class="see">See also: <a href="#rps">RPS</a>, <a href="#latency">Latency</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="service">
+        <dt>Service</dt>
+        <dd>
+          <p class="short">A server that handles requests and calls its dependencies</p>
+          <p class="why">The ordinary building block of a system. It waits for every dependency it calls before it can answer, so it is only ever as fast as its slowest one.</p>
+        <p class="see">See also: <a href="#capacity">Slots</a>, <a href="#bottleneck">Bottleneck</a>, <a href="#instances">Instances</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="database">
+        <dt>Database</dt>
+        <dd>
+          <p class="short">Stores the data. Usually the first thing to saturate</p>
+          <p class="why">Databases are harder to scale than servers: you can add application servers freely, but they all tend to talk to the same database, which is why it so often turns out to be the bottleneck.</p>
+        <p class="see">See also: <a href="#bottleneck">Bottleneck</a>, <a href="#read-replica">Read replica</a>, <a href="#shard">Shard</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="objectstore">
+        <dt>Object store</dt>
+        <dd>
+          <p class="short">Blob storage: high flat latency, very wide pool</p>
+          <p class="why">Stores files and blobs rather than rows. Every request pays a high flat latency, but the pool is so wide that saturating it takes deliberate effort. Keep user-facing reads behind a cache and it is the cheapest storage you have.</p>
+        <p class="see">See also: <a href="#cache">Cache</a>, <a href="#database">Database</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="searchindex">
+        <dt>Search index</dt>
+        <dd>
+          <p class="short">Search cluster where writes pay extra and appear late</p>
+          <p class="why">Searches are cheap, but each write pays an indexing surcharge and only becomes searchable after a refresh delay. Bulk writes can starve the queries that were never the problem, and a search inside the delay window returns the old result.</p>
+        <p class="see">See also: <a href="#stale-search">Stale search</a>, <a href="#database">Database</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="timeseriesdb">
+        <dt>Time-series database</dt>
+        <dd>
+          <p class="short">Built for appends; range queries cost hundreds of them</p>
+          <p class="why">It swallows appends by the thousand, while a range query scans and aggregates many points at once. A few percent of range queries can dominate the whole store, which is why metrics do not live in your main database.</p>
+        <p class="see">See also: <a href="#range-query">Range query</a>, <a href="#database">Database</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="graphdb">
+        <dt>Graph database</dt>
+        <dd>
+          <p class="short">Stores relationships; deeper queries multiply the work</p>
+          <p class="why">Each extra hop of traversal multiplies the edges visited by about three. A friends-of-friends query costs several times a direct lookup, and one more hop multiplies it again, so depth is the knob to watch.</p>
+        <p class="see">See also: <a href="#traversal-depth">Traversal depth</a>, <a href="#database">Database</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="coldstorage">
+        <dt>Cold storage</dt>
+        <dd>
+          <p class="short">The archive tier: cheap to keep, seconds to read</p>
+          <p class="why">Retrieval takes seconds per request, and that is its whole identity. It is fine for a trickle of restores fed from a queue and hopeless for anything a user is actively waiting on.</p>
+        <p class="see">See also: <a href="#objectstore">Object store</a>, <a href="#queue">Queue</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="vectordb">
+        <dt>Vector database</dt>
+        <dd>
+          <p class="short">Similarity search over embeddings</p>
+          <p class="why">Finds the items most similar to a query rather than exact matches. Cost grows with the size of the index and explodes as recall approaches perfect, so the recall setting is really a latency setting read backwards.</p>
+        <p class="see">See also: <a href="#recall">Recall</a>, <a href="#database">Database</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="streambroker">
+        <dt>Stream broker</dt>
+        <dd>
+          <p class="short">A partitioned, replayable log between services</p>
+          <p class="why">Producers are acknowledged instantly and each consumer group reads at its own pace, so a slow consumer builds lag instead of slowing anyone else. Partition count, not consumer count, caps how fast a group can drain.</p>
+        <p class="see">See also: <a href="#consumer-lag">Consumer lag</a>, <a href="#retention">Retention</a>, <a href="#queue">Queue</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="pubsub">
+        <dt>Pub/sub topic</dt>
+        <dd>
+          <p class="short">One publish becomes one delivery per subscriber</p>
+          <p class="why">Total load is multiplied by the number of subscribers whether you noticed or not. A slow subscriber fails on its own without delaying the others, which is the point of the decoupling.</p>
+        <p class="see">See also: <a href="#fan-out">Fan-out</a>, <a href="#queue">Queue</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="websocket">
+        <dt>WebSocket gateway</dt>
+        <dd>
+          <p class="short">Holds long-lived connections; the scarce thing is slots</p>
+          <p class="why">Capacity here is concurrent connections held open, not requests per second. At 30 new connections a second, each held for 8 seconds, 240 slots are simply occupied, which is why chat systems run out of sockets long before CPU.</p>
+        <p class="see">See also: <a href="#connection-slot">Connection slot</a>, <a href="#capacity">Slots</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="apigateway">
+        <dt>API gateway</dt>
+        <dd>
+          <p class="short">The front door: authenticates, rate limits, and routes</p>
+          <p class="why">Three kinds of refusal happen here so the backends only ever see traffic worth serving. Watch the split between admitted, throttled, and failed auth to tell an attack from an outage.</p>
+        <p class="see">See also: <a href="#rate-limiter">Rate limiter</a>, <a href="#tokens">Tokens</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="sidecar">
+        <dt>Sidecar proxy</dt>
+        <dd>
+          <p class="short">A proxy beside one service: a tax paid for resilience</p>
+          <p class="why">It charges its own service time on every request and pays you back with retries, deadlines, and ejecting an upstream that keeps failing. Put one at every hop and the taxes stack; that is a service mesh.</p>
+        <p class="see">See also: <a href="#outlier-ejection">Outlier ejection</a>, <a href="#breaker">Circuit breaker</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="lambda">
+        <dt>Serverless function</dt>
+        <dd>
+          <p class="short">Scales instantly to a cap, with a cold-start penalty</p>
+          <p class="why">There is no queue: past the concurrency cap, requests are refused outright. A request that finds no warm instance pays the cold start, so idle periods and sudden bursts are exactly when it is slowest.</p>
+        <p class="see">See also: <a href="#cold-start">Cold start</a>, <a href="#capacity">Slots</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="cron">
+        <dt>Cron job</dt>
+        <dd>
+          <p class="short">Fires on a schedule and dumps its whole batch at once</p>
+          <p class="why">Between firings it does nothing at all. The database that handles the daytime load falls over at midnight not because traffic grew, but because the whole batch arrived in the same instant.</p>
+        <p class="see">See also: <a href="#backlog">Backlog</a>, <a href="#queue">Queue</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="bulkhead">
+        <dt>Bulkhead</dt>
+        <dd>
+          <p class="short">Caps calls in flight to the dependency behind it</p>
+          <p class="why">When that dependency slows down, the pool fills within one round trip and the excess fails fast here instead of queueing behind a sick service. Watching the pool fill is your earliest warning of a slow dependency.</p>
+        <p class="see">See also: <a href="#breaker">Circuit breaker</a>, <a href="#timeout">Timeout</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="retryqueue">
+        <dt>Retry queue</dt>
+        <dd>
+          <p class="short">Delivers messages, retries failures, keeps the dead</p>
+          <p class="why">It acknowledges the sender instantly, delivers downstream itself, and redelivers failures. Messages that fail every attempt land on the dead letter shelf: counted, not vanished.</p>
+        <p class="see">See also: <a href="#dead-letter">Dead letter</a>, <a href="#redelivery">Redelivery</a>, <a href="#queue">Queue</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="transcoder">
+        <dt>Transcoder</dt>
+        <dd>
+          <p class="short">A batch farm where each job takes seconds</p>
+          <p class="why">Throughput is boxes times jobs-per-box divided by job time, so size it against arrivals. Undersize it by even 10% and the backlog grows forever, because the deficit is structural rather than a burst.</p>
+        <p class="see">See also: <a href="#worker">Worker</a>, <a href="#backlog">Backlog</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="edgecompute">
+        <dt>Edge compute</dt>
+        <dd>
+          <p class="short">A small function running close to the user</p>
+          <p class="why">The share of requests it can fully answer never touches your origin; the rest pass through and pay the full path. Unlike a cache hit rate, that share is a property of your code, not your traffic.</p>
+        <p class="see">See also: <a href="#edge-share">Edge share</a>, <a href="#cdn">CDN</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="writebehind">
+        <dt>Write-behind cache</dt>
+        <dd>
+          <p class="short">Acknowledges writes from memory, flushes them later</p>
+          <p class="why">The caller sees a one-millisecond write while the store sees the same load smoothed out. Crash it, and every write still in the buffer is lost after being confirmed, which is the trade you are making.</p>
+        <p class="see">See also: <a href="#dirty-write">Dirty write</a>, <a href="#cache">Cache</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="loadshedder">
+        <dt>Load shedder</dt>
+        <dd>
+          <p class="short">Refuses traffic by priority when tokens run low</p>
+          <p class="why">Low-priority traffic must leave a reserve of tokens untouched, so under saturation it is dropped first while the traffic that matters keeps being admitted. Degradation as a policy rather than an accident.</p>
+        <p class="see">See also: <a href="#rate-limiter">Rate limiter</a>, <a href="#tokens">Tokens</a>, <a href="#shed">Turned away</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="outlier-ejection">
+        <dt>Outlier ejection</dt>
+        <dd>
+          <p class="short">A proxy dropping an upstream that keeps failing</p>
+          <p class="why">After enough consecutive failures the proxy stops calling the upstream for a while and fails fast instead. Simpler than a windowed error rate on purpose; this is how sidecar health checking actually works.</p>
+        <p class="see">See also: <a href="#sidecar">Sidecar proxy</a>, <a href="#breaker">Circuit breaker</a></p>
+        </dd>
+      </div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="cat-unit">
+      <h2 id="cat-unit">Units</h2>
+      <dl>
+      <div class="entry" id="rps">
+        <dt>RPS</dt>
+        <dd>
+          <p class="short">Requests per second</p>
+          <p class="why">How much traffic is arriving. Every system has a point where more requests per second stops meaning more work done and starts meaning longer queues, so this is the dial you turn to find that point.</p>
+        <p class="see">See also: <a href="#throughput">Throughput</a>, <a href="#goodput">Goodput</a></p>
+        </dd>
+      </div>
+      <div class="entry" id="ms">
+        <dt>ms</dt>
+        <dd>
+          <p class="short">Milliseconds, one thousandth of a second</p>
+          <p class="why">The unit for how long something took. For scale: 1ms is imperceptible, 100ms feels instant, 1,000ms (one second) is a noticeable wait, and past about 3,000ms most people give up.</p>
+        <p class="see">See also: <a href="#latency">Latency</a></p>
+        </dd>
+      </div>
+      </dl>
+    </section>
+
+      <footer>
+        <p>
+          These definitions are the same ones the simulator shows on hover.
+          <a href="/">Open the simulator</a> to see them against a system that
+          is actually running.
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>

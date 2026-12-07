@@ -34,6 +34,11 @@ const nextConfig = {
         ],
       },
       {
+        // The playground's static build; only /playground should be reachable from search.
+        source: "/breakscale/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
+      {
         // WebContainers need cross-origin isolation; scoped to the IDE page only.
         // `credentialless` (not require-corp) so the Monaco CDN and avatars still load.
         source: "/arena/incident/:slug",
@@ -70,16 +75,12 @@ const nextConfig = {
   // Proxy /api/* to an external API only when `NEXT_PUBLIC_API_BASE_URL` is set.
   async rewrites() {
     const external = process.env.NEXT_PUBLIC_API_BASE_URL;
-    if (external) {
-      return [
-        {
-          source: "/api/:path*",
-          destination: `${external}/api/:path*`,
-        },
-      ];
-    }
-    // Otherwise handle /api locally so server-side routes can read the JSON files
-    return [];
+    return {
+      // /playground is a static app in public/breakscale (see scripts/build-playground.mjs).
+      beforeFiles: [{ source: "/playground", destination: "/breakscale/index.html" }],
+      // Otherwise handle /api locally so server-side routes can read the JSON files
+      afterFiles: external ? [{ source: "/api/:path*", destination: `${external}/api/:path*` }] : [],
+    };
   },
   webpack(config) {
     // Resolve @shared to the monorepo shared package

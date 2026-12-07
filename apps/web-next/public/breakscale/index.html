@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <meta
+      name="description"
+      content="Live system design simulator. Drag the load up and watch latency, queues and errors respond in real time."
+    />
+    <!--
+      Two icon declarations, not one. The SVG is what a modern browser uses and
+      the only one that stays sharp at any size, but plenty of clients ask for
+      /favicon.ico by convention regardless of what is declared here, and
+      Google's crawler is one of them. Serving only the SVG left that request
+      404ing and the search result showing a placeholder globe.
+    -->
+    <link rel="icon" href="/favicon-32x32.png" />
+    <title>System Design Playground: Break it | Mimir Nest</title>
+    <meta name="robots" content="noindex, follow" />
+    <link rel="canonical" href="https://mimirnest.vercel.app/playground" />
+    <script type="module" crossorigin src="/breakscale/assets/index-DWmz1w2l.js"></script>
+    <link rel="modulepreload" crossorigin href="/breakscale/assets/react-CGdZo7tJ.js">
+    <link rel="stylesheet" crossorigin href="/breakscale/assets/index-DKbNTBEr.css">
+  </head>
+  <body>
+    <!--
+      The app is client rendered, so a crawler that does not run JavaScript
+      sees an empty document and a reader with JavaScript off sees nothing at
+      all. This heading and paragraph are the one piece of the page that does
+      not need the bundle: they name what this is in the markup itself.
+
+      Styled inline rather than through .sr-only in index.css, because that
+      stylesheet arrives with the bundle and the text would be visible until
+      it did. Hidden from the accessibility tree is NOT wanted here: a screen
+      reader landing on the page should hear the name before the canvas
+      loads, which is the same reason the h1 is a real heading rather than a
+      meta tag.
+    -->
+    <div
+      style="
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      "
+    >
+      <h1>Break it: the Mimir Nest system design playground</h1>
+      <p>
+        Build a distributed system on a canvas, push traffic through it, and watch real
+        queueing behaviour emerge: latency percentiles climbing, queues filling, circuit
+        breakers tripping and retry storms collapsing a system that was healthy a moment
+        earlier. Every number comes from a discrete-event simulation rather than a
+        formula. It runs entirely in your browser.
+      </p>
+    </div>
+    <div id="root"></div>
+  </body>
+</html>
