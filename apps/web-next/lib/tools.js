@@ -32,7 +32,6 @@ export const categories = [
     items: [
       { name: "Placement DSA", path: "/placement-dsa", pixel: "laptop", description: "Company-wise DSA questions for OAs" },
       { name: "Non-Technical Prep", path: "/interview-prep", pixel: "chat", description: "Q&A for 7 non-technical interview roles" },
-      { name: "Mimir Interview", path: "/interview", pixel: "chat", description: "Mock interview on your own GitHub repo", badge: "Planned" },
     ],
   },
   {

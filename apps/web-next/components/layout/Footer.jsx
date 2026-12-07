@@ -12,8 +12,7 @@ const Footer = () => {
         { name: "System Design", path: "/system-design/problems" },
         { name: "Placement DSA", path: "/placement-dsa" },
         { name: "Non-Technical Prep", path: "/interview-prep" },
-        { name: "Learning Paths", path: "/learn" },
-        { name: "Mimir Interview (Planned)", path: "/interview" }
+        { name: "Learning Paths", path: "/learn" }
       ]
     },
     {

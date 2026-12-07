@@ -196,9 +196,6 @@ export function InterviewPlanned() {
             </div>
           ))}
         </div>
-        <Link href="/interview" className="group mt-9 inline-flex items-center gap-2 font-semibold underline underline-offset-4">
-          Not live yet. Read the plan and join the early-access list <Arrow />
-        </Link>
       </div>
     </section>
   );
