@@ -111,7 +111,7 @@ const Privacy = () => {
               <div className="space-y-3">
                 <h3 className="text-sm font-bold text-foreground">Analytics Information</h3>
                 <p>
-                  Mimir Nest integrates Google Analytics (measurement ID <code>G-S9BCG5CN4G</code>). This service collects telemetry concerning how users access the site, including page views, request timestamps, approximate geolocation (derived from IP addresses), browser types, and system configurations.
+                  Mimir Nest integrates Google Tag Manager and Google Analytics (tag ID <code>GTM-M77BK6T7</code>). This service collects telemetry concerning how users access the site, including page views, request timestamps, approximate geolocation (derived from IP addresses), browser types, and system configurations.
                 </p>
               </div>
 
