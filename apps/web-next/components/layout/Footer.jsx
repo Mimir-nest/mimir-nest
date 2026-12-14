@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { Logo, PixelStrip } from "@/components/pixel";
 
 const Footer = () => {
@@ -21,6 +22,7 @@ const Footer = () => {
         { name: "About", path: "/about" },
         { name: "Blog", path: "/blog" },
         { name: "Contributing", path: "/contributing" },
+        { name: "Careers", path: "/careers" },
         { name: "GitHub", path: "https://github.com/Mimir-nest/mimir-nest", isExternal: true },
         { name: "LinkedIn", path: "https://www.linkedin.com/company/mimir-nest/", isExternal: true },
         { name: "Changelog", path: "https://github.com/Mimir-nest/mimir-nest/releases", isExternal: true },
@@ -97,6 +99,23 @@ const Footer = () => {
               </ul>
             </div>
           ))}
+        </div>
+
+        {/* Careers */}
+        <div className="slab bg-panel p-5 sm:p-6 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <h3 className="kicker">Careers</h3>
+            <p className="text-fg font-body-md text-sm leading-relaxed">
+              Interested in working with Mimir Nest? Visit our Careers page to see how to reach out or send your resume.
+            </p>
+          </div>
+          <Link
+            href="/careers"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border-2 border-pop bg-fg px-5 py-2.5 font-mono text-xs font-bold text-bg transition-transform hover:-translate-y-0.5"
+          >
+            <span>Careers</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          </Link>
         </div>
 
         {/* Bottom Bar */}

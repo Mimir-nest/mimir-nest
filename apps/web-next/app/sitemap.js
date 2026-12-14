@@ -19,6 +19,7 @@ export default async function sitemap() {
     "/blog",
     "/about",
     "/contact",
+    "/careers",
     "/faq",
     "/license",
     "/privacy",
