@@ -7,6 +7,6 @@ export default function robots() {
         disallow: ["/api/", "/playground?*"],
       },
     ],
-    sitemap: "https://mimirnest.vercel.app/sitemap.xml",
+    sitemap: "https://mimirnest.com/sitemap.xml",
   };
 }

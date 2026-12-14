@@ -3,7 +3,7 @@ import fs from "fs";
 import path from "path";
 
 export default async function sitemap() {
-  const baseUrl = "https://mimirnest.vercel.app";
+  const baseUrl = "https://mimirnest.com";
 
   const staticRoutes = [
     "",
@@ -28,7 +28,7 @@ export default async function sitemap() {
   ];
 
   const entries = staticRoutes.map((route) => ({
-    url: `${baseUrl}${route}`,
+    url: route === "" ? `${baseUrl}/` : `${baseUrl}${route}`,
     lastModified: new Date().toISOString(),
     changeFrequency: route === "" ? "daily" : "weekly",
     priority: route === "" ? 1.0 : route.startsWith("/system-design") ? 0.9 : 0.8,
